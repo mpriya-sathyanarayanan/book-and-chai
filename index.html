@@ -104,7 +104,7 @@
           aria-label="Toggle Menu"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-hairline rounded-sm bg-white text-xs font-medium text-ink hover:border-ink transition-colors cursor-pointer shrink-0"
         >
-          <span>Menu</span>
+          <span data-i18n="nav_menu">Menu</span>
           <span aria-hidden="true">☰</span>
         </button>
       </div>
@@ -936,20 +936,6 @@
       const booksCol = collection(db, "artifacts", appId, "public", "data", "books");
       const membersCol = collection(db, "artifacts", appId, "public", "data", "members");
 
-      try {
-        const snap = await getDocs(booksCol);
-        if (snap.empty) {
-          for (const b of DEFAULT_BOOKS) {
-            await setDoc(doc(booksCol, String(b.id)), b);
-          }
-          for (const [mId, mData] of Object.entries(DEFAULT_MEMBERS)) {
-            await setDoc(doc(membersCol, mId), { memberId: mId, ...mData });
-          }
-        }
-      } catch (err) {
-        console.error("Seed error:", err);
-      }
-
       onSnapshot(
         booksCol,
         (snapshot) => {
@@ -957,11 +943,9 @@
           snapshot.forEach((docSnap) => {
             liveBooks.push({ id: docSnap.id, ...docSnap.data() });
           });
-          if (liveBooks.length > 0) {
-            liveBooks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            books = liveBooks;
-            renderBooks();
-          }
+          liveBooks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          books = liveBooks;
+          renderBooks();
         },
         (err) => {
           console.error("Books listener error:", err);
@@ -971,7 +955,7 @@
       onSnapshot(
         membersCol,
         (snapshot) => {
-          const updatedMembers = { ...DEFAULT_MEMBERS };
+          const updatedMembers = {};
           snapshot.forEach((docSnap) => {
             updatedMembers[docSnap.id] = docSnap.data();
           });
@@ -985,6 +969,7 @@
 
     const I18N = {
       en: {
+        nav_menu: "Menu",
         nav_two_tier: "Two-Tier Shelf",
         nav_bookshelf: "Bookshelf",
         nav_book_care: "Book Care",
@@ -1152,6 +1137,7 @@
         contact_btn_submit: "Send Message"
       },
       ja: {
+        nav_menu: "メニュー",
         nav_two_tier: "2つの棚の仕組み",
         nav_bookshelf: "本棚を見る",
         nav_book_care: "本の扱い方",
