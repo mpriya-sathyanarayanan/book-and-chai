@@ -1458,24 +1458,53 @@
     async function submitBookRequest(event) {
       event.preventDefault();
       const bookId = String(document.getElementById("req-book-id").value);
+      const memberName = document.getElementById("req-member-name").value.trim();
+      const contact = document.getElementById("req-contact").value.trim();
+      const handoff = document.getElementById("req-handoff").value;
+      const station = document.getElementById("req-station").value.trim() || "Japan Post Mail";
+
+      const book = books.find((b) => String(b.id) === bookId);
+      if (!book) return;
+
+      const ownerEmail = (book.ownerEmail || CIRCLE_EMAIL).trim();
+      const wasAvailable = book.status === "Available";
+      if (wasAvailable) {
+        book.status = "Requested";
+        renderBooks();
+
+        if (db && currentUser) {
+          try {
+            const bookRef = doc(db, "artifacts", appId, "public", "data", "books", String(book.id));
+            await updateDoc(bookRef, { status: "Requested" });
+          } catch (err) {
+            console.error("Cloud status update error:", err);
+          }
+        }
+      }
+
       // Send automatic email directly to the book owner & requester if EmailJS is configured
       let directEmailSent = false;
       const requestTemplateId = EMAILJS_REQUEST_TEMPLATE_ID || EMAILJS_TEMPLATE_ID;
       if (window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && requestTemplateId && ownerEmail) {
         try {
-          await window.emailjs.send(EMAILJS_SERVICE_ID, requestTemplateId, {
-            to_name: book.owner,
-            to_email: ownerEmail,
-            email_intro: `${memberName} just requested your book "${book.title}" on Book & Chai!`,
-            book_title: book.title,
-            owner_name: book.owner,
-            owner_email: ownerEmail,
-            requester_name: memberName,
-            requester_contact: contact,
-            handoff_method: handoff,
-            station_or_city: station,
-            reply_to: contact.includes("@") && !contact.startsWith("@") ? contact : CIRCLE_EMAIL
-          });
+          await window.emailjs.send(
+            EMAILJS_SERVICE_ID,
+            requestTemplateId,
+            {
+              to_name: book.owner,
+              to_email: ownerEmail,
+              email_intro: `${memberName} just requested your book "${book.title}" on Book & Chai!`,
+              book_title: book.title,
+              owner_name: book.owner,
+              owner_email: ownerEmail,
+              requester_name: memberName,
+              requester_contact: contact,
+              handoff_method: handoff,
+              station_or_city: station,
+              reply_to: contact.includes("@") && !contact.startsWith("@") ? contact : CIRCLE_EMAIL
+            },
+            { publicKey: EMAILJS_PUBLIC_KEY }
+          );
           directEmailSent = true;
         } catch (err) {
           console.error("EmailJS direct owner send error:", err);
@@ -1484,19 +1513,24 @@
         // Also send automatic confirmation email to the requester if they provided an email address
         if (contact.includes("@") && !contact.startsWith("@") && contact.toLowerCase() !== ownerEmail.toLowerCase()) {
           try {
-            await window.emailjs.send(EMAILJS_SERVICE_ID, requestTemplateId, {
-              to_name: memberName,
-              to_email: contact.trim(),
-              email_intro: `Your request for "${book.title}" has been sent to ${book.owner}. Here are your handoff details:`,
-              book_title: book.title,
-              owner_name: book.owner,
-              owner_email: ownerEmail,
-              requester_name: memberName,
-              requester_contact: contact,
-              handoff_method: handoff,
-              station_or_city: station,
-              reply_to: ownerEmail
-            });
+            await window.emailjs.send(
+              EMAILJS_SERVICE_ID,
+              requestTemplateId,
+              {
+                to_name: memberName,
+                to_email: contact.trim(),
+                email_intro: `Your request for "${book.title}" has been sent to ${book.owner}. Here are your handoff details:`,
+                book_title: book.title,
+                owner_name: book.owner,
+                owner_email: ownerEmail,
+                requester_name: memberName,
+                requester_contact: contact,
+                handoff_method: handoff,
+                station_or_city: station,
+                reply_to: ownerEmail
+              },
+              { publicKey: EMAILJS_PUBLIC_KEY }
+            );
           } catch (err) {
             console.error("EmailJS requester confirmation error:", err);
           }
@@ -1547,14 +1581,6 @@
 
       if (directEmailLink) {
         directEmailLink.href = `mailto:${encodeURIComponent(ownerEmail)}?cc=${encodeURIComponent(CIRCLE_EMAIL)}&subject=${encodeURIComponent(reqSubjectText)}&body=${encodeURIComponent(reqBodyText)}`;
-      }
-
-      if (directEmailLink) {
-        const subject = encodeURIComponent(`[Book & Chai] Request to borrow "${book.title}"`);
-        const body = encodeURIComponent(
-          `Hi ${book.owner},\n\nI just requested "${book.title}" on Book & Chai!\n\n- Name: ${memberName}\n- Contact: ${contact}\n- Handoff Preference: ${handoff}\n- Station / City: ${station}\n\nLet me know what time/station works best or share your postal details.\n\nWarmly,\n${memberName}`
-        );
-        directEmailLink.href = `mailto:${encodeURIComponent(ownerEmail)}?cc=${encodeURIComponent(CIRCLE_EMAIL)}&subject=${subject}&body=${body}`;
       }
 
       if (reqSentStatus) {
@@ -1620,12 +1646,17 @@
       let autoEmailSent = false;
       if (window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
         try {
-          await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-            to_name: name,
-            to_email: email,
-            member_id: memberId,
-            city: city
-          });
+          await window.emailjs.send(
+            EMAILJS_SERVICE_ID,
+            EMAILJS_TEMPLATE_ID,
+            {
+              to_name: name,
+              to_email: email,
+              member_id: memberId,
+              city: city
+            },
+            { publicKey: EMAILJS_PUBLIC_KEY }
+          );
           autoEmailSent = true;
         } catch (err) {
           console.error("EmailJS send error:", err);
