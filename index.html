@@ -382,10 +382,15 @@
         <p data-i18n="req_sent_hint" class="text-[11px] text-sepia mt-1.5 leading-relaxed">
           Coordinate your station handoff or Japan Post details directly with the book owner via email:
         </p>
-        <div class="mt-3 pt-2.5 border-t border-hairline flex items-center justify-between gap-2">
-          <a id="req-direct-email-link" href="#" data-i18n="req_btn_email_owner" class="inline-flex items-center gap-1 px-3.5 py-2 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors">
-            Email Owner Directly ↗
-          </a>
+        <div class="mt-3 pt-2.5 border-t border-hairline flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <a id="req-direct-gmail-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="req_btn_gmail_owner" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors">
+              Email via Gmail ↗
+            </a>
+            <a id="req-direct-email-link" href="#" data-i18n="req_btn_email_owner" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-sm border border-hairline text-xs font-medium text-ink hover:border-ink transition-colors">
+              Mail App ↗
+            </a>
+          </div>
           <button type="button" onclick="closeModal('request-modal')" data-i18n="req_btn_done" class="text-xs text-sepia hover:text-ink underline underline-offset-4 cursor-pointer">
             Done
           </button>
@@ -536,9 +541,14 @@
           Save this ID—you’ll use it whenever you list a book or confirm a handoff.
         </p>
         <div class="mt-3 flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-hairline">
-          <a id="inv-mail-copy-link" href="#" data-i18n="inv_btn_email_copy" class="text-[11px] text-sepia underline underline-offset-2 hover:text-ink">
-            Open in Mail App ↗
-          </a>
+          <div class="flex items-center gap-3">
+            <a id="inv-gmail-copy-link" href="#" target="_blank" rel="noopener noreferrer" data-i18n="inv_btn_gmail_copy" class="text-[11px] text-ink font-medium underline underline-offset-2 hover:text-terracotta">
+              Save via Gmail ↗
+            </a>
+            <a id="inv-mail-copy-link" href="#" data-i18n="inv_btn_email_copy" class="text-[11px] text-sepia underline underline-offset-2 hover:text-ink">
+              Mail App ↗
+            </a>
+          </div>
           <button type="button" onclick="useIssuedIdToAddBook()" data-i18n="inv_btn_add_now" class="text-xs font-medium text-terracotta underline underline-offset-4 cursor-pointer">
             List Your First Book Now →
           </button>
@@ -943,7 +953,8 @@
         req_btn_waitlist: "Join Waitlist",
         req_sent_badge: "Request Logged · Direct Handoff",
         req_sent_hint: "Coordinate your station handoff or Japan Post details directly with the book owner via email:",
-        req_btn_email_owner: "Email Owner Directly ↗",
+        req_btn_gmail_owner: "Email via Gmail ↗",
+        req_btn_email_owner: "Mail App ↗",
         req_btn_done: "Done",
         add_eyebrow: "Share With Circle",
         add_title: "Add a Book to the Shelf",
@@ -973,7 +984,8 @@
         inv_issued_label: "Your Member Invite ID",
         inv_btn_copy: "Copy ID",
         inv_issued_note: "Save this ID—you’ll use it whenever you list a book or confirm a handoff. A copy has also been logged with the circle.",
-        inv_btn_email_copy: "Open in Mail App ↗",
+        inv_btn_gmail_copy: "Save via Gmail ↗",
+        inv_btn_email_copy: "Mail App ↗",
         inv_btn_add_now: "List Your First Book Now →",
         inv_label_name: "Full Name *",
         inv_ph_name: "Your full name",
@@ -1111,7 +1123,8 @@
         req_btn_waitlist: "順番待ちに登録",
         req_sent_badge: "リクエスト受付完了 · 持ち主と直接やり取り",
         req_sent_hint: "受け渡し駅や郵送方法の詳細は、下のボタンから持ち主へ直接メールして調整してください：",
-        req_btn_email_owner: "持ち主に直接メールする ↗",
+        req_btn_gmail_owner: "Gmailで送る ↗",
+        req_btn_email_owner: "メールアプリ ↗",
         req_btn_done: "閉じる",
         add_eyebrow: "本棚に追加",
         add_title: "本をシェアする",
@@ -1141,7 +1154,8 @@
         inv_issued_label: "あなたのメンバー招待ID",
         inv_btn_copy: "IDをコピー",
         inv_issued_note: "このIDは本の登録や受け渡し確認時に使用します。控えとして保存してください。",
-        inv_btn_email_copy: "メールアプリで控えを送る ↗",
+        inv_btn_gmail_copy: "Gmailで控えを送る ↗",
+        inv_btn_email_copy: "メールアプリ ↗",
         inv_btn_add_now: "今すぐ本を登録する →",
         inv_label_name: "お名前 *",
         inv_ph_name: "お名前を入力",
@@ -1527,12 +1541,24 @@
       const reqForm = document.getElementById("req-form");
       const reqSentBox = document.getElementById("req-sent-box");
       const reqSentStatus = document.getElementById("req-sent-status");
+      const directGmailLink = document.getElementById("req-direct-gmail-link");
       const directEmailLink = document.getElementById("req-direct-email-link");
 
       if (reqForm) {
         reqForm.reset();
         toggleRequestPostalNote();
         reqForm.classList.add("hidden");
+      }
+
+      const reqSubjectText = `[Book & Chai] Request to borrow "${book.title}"`;
+      const reqBodyText = `Hi ${book.owner},\n\nI just requested "${book.title}" on Book & Chai!\n\n- Name: ${memberName}\n- Contact: ${contact}\n- Handoff Preference: ${handoff}\n- Station / City: ${station}\n\nLet me know what time/station works best or share your postal details.\n\nWarmly,\n${memberName}`;
+
+      if (directGmailLink) {
+        directGmailLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(ownerEmail)}&cc=${encodeURIComponent(CIRCLE_EMAIL)}&su=${encodeURIComponent(reqSubjectText)}&body=${encodeURIComponent(reqBodyText)}`;
+      }
+
+      if (directEmailLink) {
+        directEmailLink.href = `mailto:${encodeURIComponent(ownerEmail)}?cc=${encodeURIComponent(CIRCLE_EMAIL)}&subject=${encodeURIComponent(reqSubjectText)}&body=${encodeURIComponent(reqBodyText)}`;
       }
 
       if (directEmailLink) {
@@ -1641,6 +1667,7 @@
       const issuedBox = document.getElementById("inv-issued-box");
       const issuedIdEl = document.getElementById("inv-issued-id");
       const autoStatusEl = document.getElementById("inv-auto-email-status");
+      const gmailCopyLink = document.getElementById("inv-gmail-copy-link");
       const mailCopyLink = document.getElementById("inv-mail-copy-link");
       const invForm = document.getElementById("inv-form");
 
@@ -1652,12 +1679,14 @@
               : `✓ A copy of your Member ID has been automatically emailed to ${email}.`)
           : "";
       }
+      const invSubjectText = `My Book & Chai Member Invite ID: ${memberId}`;
+      const invBodyText = `Hi ${name},\n\nHere is your Book & Chai Member Invite ID for future reference:\n\nMember Invite ID: ${memberId}\nRegistered Email: ${email}\n\nUse this ID whenever you list a book or confirm a handoff on Book & Chai.\n\nWarmly,\nBook & Chai Circle`;
+
+      if (gmailCopyLink) {
+        gmailCopyLink.href = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${encodeURIComponent(invSubjectText)}&body=${encodeURIComponent(invBodyText)}`;
+      }
       if (mailCopyLink) {
-        const subject = encodeURIComponent(`My Book & Chai Member Invite ID: ${memberId}`);
-        const body = encodeURIComponent(
-          `Hi ${name},\n\nHere is your Book & Chai Member Invite ID for future reference:\n\nMember Invite ID: ${memberId}\nRegistered Email: ${email}\n\nUse this ID whenever you list a book or confirm a handoff on Book & Chai.\n\nWarmly,\nBook & Chai Circle`
-        );
-        mailCopyLink.href = `mailto:${encodeURIComponent(email)}?subject=${subject}&body=${body}`;
+        mailCopyLink.href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent(invSubjectText)}&body=${encodeURIComponent(invBodyText)}`;
       }
       if (issuedBox) issuedBox.classList.remove("hidden");
       if (invForm) {
