@@ -766,6 +766,17 @@
     const EMAILJS_TEMPLATE_ID = "";
     const EMAILJS_REQUEST_TEMPLATE_ID = "";
 
+    // Your live Firebase Web App configuration for book-and-chai
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCH676WTJQ44Sz1dNQbZvrK9mtFWGt3L5U",
+      authDomain: "book-and-chai.firebaseapp.com",
+      projectId: "book-and-chai",
+      storageBucket: "book-and-chai.firebasestorage.app",
+      messagingSenderId: "691426872707",
+      appId: "1:691426872707:web:19f29b80c17516b99d7ab6",
+      measurementId: "G-RNMR2RCGS3"
+    };
+
     if (window.emailjs && EMAILJS_PUBLIC_KEY) {
       window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
     }
@@ -774,16 +785,17 @@
     let activeTierFilter = "all";
     let lastIssuedMemberId = "";
 
-    // Cloud database setup
+    // Cloud database setup (supports both Canvas preview & GitHub Pages via MANUAL_FIREBASE_CONFIG)
     const appId = typeof __app_id !== "undefined" ? __app_id : "book-and-chai-japan";
-    const hasCloudConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+    const hasEnvConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+    const hasManualConfig = Boolean(MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId);
     let db = null;
     let auth = null;
     let currentUser = null;
 
-    if (hasCloudConfig) {
+    if (hasEnvConfig || hasManualConfig) {
       try {
-        const firebaseConfig = JSON.parse(__firebase_config);
+        const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : MANUAL_FIREBASE_CONFIG;
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
         auth = getAuth(app);
