@@ -1577,8 +1577,9 @@
       const bookIdea = document.getElementById("inv-book").value.trim();
 
       const prefix = (name.replace(/[^A-Za-z]/g, "").toUpperCase() + "READ").slice(0, 4);
-      const randomDigits = Math.floor(100 + Math.random() * 900);
-      const memberId = `BC-${prefix}-${randomDigits}`;
+      const nextMemberNumber = Object.keys(membersDirectory).length + 1;
+      const paddedNumber = String(nextMemberNumber).padStart(3, "0");
+      const memberId = `BC-${prefix}-${paddedNumber}`;
       lastIssuedMemberId = memberId;
 
       membersDirectory[memberId] = { name, email, phone, city };
