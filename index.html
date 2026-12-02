@@ -1484,6 +1484,7 @@
 
       // Send automatic email directly to the book owner & requester if EmailJS is configured
       let directEmailSent = false;
+      let emailErrorReason = "";
       const requestTemplateId = EMAILJS_REQUEST_TEMPLATE_ID || EMAILJS_TEMPLATE_ID;
       if (window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && requestTemplateId && ownerEmail) {
         try {
@@ -1508,6 +1509,7 @@
           directEmailSent = true;
         } catch (err) {
           console.error("EmailJS direct owner send error:", err);
+          emailErrorReason = err?.text || err?.message || "EmailJS delivery blocked";
         }
 
         // Also send automatic confirmation email to the requester if they provided an email address
@@ -1644,6 +1646,7 @@
 
       // Send automatic welcome email with Member ID via EmailJS if configured
       let autoEmailSent = false;
+      let autoEmailErr = "";
       if (window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
         try {
           await window.emailjs.send(
@@ -1660,6 +1663,7 @@
           autoEmailSent = true;
         } catch (err) {
           console.error("EmailJS send error:", err);
+          autoEmailErr = err?.text || err?.message || "EmailJS delivery failed";
         }
       }
 
@@ -1690,11 +1694,18 @@
 
       if (issuedIdEl) issuedIdEl.textContent = memberId;
       if (autoStatusEl) {
-        autoStatusEl.textContent = autoEmailSent
-          ? (currentLang === "ja"
+        if (autoEmailSent) {
+          autoStatusEl.className = "text-[11px] text-forest font-medium mt-2";
+          autoStatusEl.textContent =
+            currentLang === "ja"
               ? `✓ ${email} 宛にメールを送信しました。`
-              : `✓ Email sent to ${email}.`)
-          : "";
+              : `✓ Email sent to ${email}.`;
+        } else if (autoEmailErr) {
+          autoStatusEl.className = "text-[11px] text-terracotta font-medium mt-2";
+          autoStatusEl.textContent = `Note: Auto-email could not be delivered (${autoEmailErr}). Please copy your ID above.`;
+        } else {
+          autoStatusEl.textContent = "";
+        }
       }
       if (issuedBox) issuedBox.classList.remove("hidden");
       if (invForm) {
