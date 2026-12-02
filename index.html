@@ -804,116 +804,11 @@
       }
     }
 
-    const DEFAULT_BOOKS = [
-      {
-        id: "1",
-        title: "The Palace of Illusions",
-        author: "Chitra Banerjee Divakaruni",
-        tier: "lend",
-        genre: "Indian Fiction",
-        city: "Yokohama",
-        owner: "Ananya R.",
-        ownerEmail: "bookandchai.circle@gmail.com",
-        ownerMemberId: "BC-ANAN-101",
-        borrowerEmail: "",
-        status: "Available",
-        coverBg: "bg-gradient-to-br from-[#8C3F27] via-[#B55D3D] to-[#4A2013]",
-        note: "Hardcover — bookmarks only please; happy to ship nationwide via Click Post.",
-        createdAt: 1700000001000
-      },
-      {
-        id: "2",
-        title: "Atomic Habits",
-        author: "James Clear",
-        tier: "pass-along",
-        genre: "Self-Growth",
-        city: "Nationwide Mail",
-        owner: "Vikram S.",
-        ownerEmail: "bookandchai.circle@gmail.com",
-        ownerMemberId: "BC-VIKR-102",
-        borrowerEmail: "",
-        status: "Available",
-        coverBg: "bg-gradient-to-br from-[#233934] via-[#2F5241] to-[#16241F]",
-        note: "Paperback — finished reading, happy to pass along anywhere in Japan.",
-        createdAt: 1700000002000
-      },
-      {
-        id: "3",
-        title: "The Ministry of Utmost Happiness",
-        author: "Arundhati Roy",
-        tier: "lend",
-        genre: "Indian Fiction",
-        city: "Kawasaki",
-        owner: "Meera K.",
-        ownerEmail: "bookandchai.circle@gmail.com",
-        ownerMemberId: "BC-MEER-103",
-        borrowerEmail: "",
-        status: "Available",
-        coverBg: "bg-gradient-to-br from-[#3C4A3E] via-[#536656] to-[#232B24]",
-        note: "Paperback — local station handoff or ¥185 Click Post.",
-        createdAt: 1700000003000
-      },
-      {
-        id: "4",
-        title: "Project Hail Mary",
-        author: "Andy Weir",
-        tier: "pass-along",
-        genre: "Sci-Fi",
-        city: "Nationwide Mail",
-        owner: "Siddharth N.",
-        ownerEmail: "bookandchai.circle@gmail.com",
-        ownerMemberId: "BC-SIDD-104",
-        borrowerEmail: "",
-        status: "Available",
-        coverBg: "bg-gradient-to-br from-[#243247] via-[#344966] to-[#151D29]",
-        note: "Paperback — great weekend sci-fi read, ready to mail anywhere.",
-        createdAt: 1700000004000
-      },
-      {
-        id: "5",
-        title: "Interpreter of Maladies",
-        author: "Jhumpa Lahiri",
-        tier: "lend",
-        genre: "Literary Fiction",
-        city: "Tokyo",
-        owner: "Kavita D.",
-        ownerEmail: "bookandchai.circle@gmail.com",
-        ownerMemberId: "BC-KAVI-105",
-        borrowerEmail: "",
-        status: "Borrowed",
-        coverBg: "bg-gradient-to-br from-[#6E3B3B] via-[#8F4F4A] to-[#3D1F1F]",
-        note: "Paperback — currently out with a circle reader, returning soon.",
-        createdAt: 1700000005000
-      },
-      {
-        id: "6",
-        title: "Designing Data-Intensive Applications",
-        author: "Martin Kleppmann",
-        tier: "lend",
-        genre: "Tech",
-        city: "Osaka",
-        owner: "Karthik V.",
-        ownerEmail: "bookandchai.circle@gmail.com",
-        ownerMemberId: "BC-KART-106",
-        borrowerEmail: "",
-        status: "Available",
-        coverBg: "bg-gradient-to-br from-[#3B3632] via-[#544D47] to-[#1E1D1B]",
-        note: "Paperback — 30-day technical reference loan.",
-        createdAt: 1700000006000
-      }
-    ];
+    const DEFAULT_BOOKS = [];
+    const DEFAULT_MEMBERS = {};
 
-    const DEFAULT_MEMBERS = {
-      "BC-ANAN-101": { name: "Ananya R.", email: "bookandchai.circle@gmail.com" },
-      "BC-VIKR-102": { name: "Vikram S.", email: "bookandchai.circle@gmail.com" },
-      "BC-MEER-103": { name: "Meera K.", email: "bookandchai.circle@gmail.com" },
-      "BC-SIDD-104": { name: "Siddharth N.", email: "bookandchai.circle@gmail.com" },
-      "BC-KAVI-105": { name: "Kavita D.", email: "bookandchai.circle@gmail.com" },
-      "BC-KART-106": { name: "Karthik V.", email: "bookandchai.circle@gmail.com" }
-    };
-
-    let books = [...DEFAULT_BOOKS];
-    let membersDirectory = { ...DEFAULT_MEMBERS };
+    let books = [];
+    let membersDirectory = {};
 
     async function initCloudSync() {
       if (!db || !auth) return;
@@ -1002,7 +897,7 @@
         status_available: "Available",
         status_requested: "Requested",
         status_borrowed: "Borrowed",
-        empty_title: "No matching books found on the shelf.",
+        empty_title: "No books on the shelf yet — click + Add Book to share the first one.",
         empty_reset: "Reset filters",
         pledge_eyebrow: "Book Care & Etiquette",
         pledge_title: "The Book Lovers’ Pledge",
@@ -1170,7 +1065,7 @@
         status_available: "貸出可能",
         status_requested: "リクエスト中 · 調整中",
         status_borrowed: "貸出中",
-        empty_title: "条件に合う本が見つかりませんでした。",
+        empty_title: "本棚にはまだ本がありません。「+ 本を登録する」から最初の1冊をシェアしましょう。",
         empty_reset: "フィルターをリセット",
         pledge_eyebrow: "本のケアとエチケット",
         pledge_title: "本を愛する人の約束",
