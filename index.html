@@ -901,7 +901,7 @@
           <select id="confirm-action" onchange="toggleRecipientEmailField()" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
             <option value="mark-borrowed" data-i18n="conf_opt_borrowed">Confirm Handoff / Mark as Borrowed</option>
             <option value="mark-available" data-i18n="conf_opt_available">Mark as Available Again (Returned / Ready to Pass Along)</option>
-            <option value="flag-checkin" data-i18n="conf_opt_checkin">Status Looks Outdated? Request a Circle Check-In</option>
+            <option value="flag-checkin" data-i18n="conf_opt_checkin">Flag Status Check-In (If Status Wasn't Updated)</option>
           </select>
         </div>
 
@@ -2370,6 +2370,8 @@
             bookTitle: book.title,
             tier: book.tier || "lend",
             actionType: isCheckInFlag ? "checkin_flag" : action,
+            followUpRequired: isCheckInFlag,
+            followUpNote: isCheckInFlag ? "Admin needs to follow up" : "",
             newStatus: book.status,
             verifiedByEmail: emailInput,
             memberId: memberIdInput,
