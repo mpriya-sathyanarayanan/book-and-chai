@@ -901,7 +901,7 @@
           <select id="confirm-action" onchange="toggleRecipientEmailField()" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
             <option value="mark-borrowed" data-i18n="conf_opt_borrowed">Confirm Handoff / Mark as Borrowed</option>
             <option value="mark-available" data-i18n="conf_opt_available">Mark as Available Again (Returned / Ready to Pass Along)</option>
-            <option value="flag-checkin" data-i18n="conf_opt_checkin">Flag Status Check-In (If Status Wasn't Updated)</option>
+            <option value="flag-checkin" data-i18n="conf_opt_checkin">Status Looks Outdated? Request a Circle Check-In</option>
           </select>
         </div>
 
@@ -1342,7 +1342,7 @@
         conf_rec_hint: "For Pass Along books, any verified circle member with a Member Invite ID can mark the book Available again after reading.",
         conf_btn_submit: "Verify & Update Status",
         conf_err_lend_owner_only: "Only the original book owner (matching owner Member ID & Email) can update status for Lend books.",
-        conf_opt_checkin: "Flag Status Check-In (If Status Wasn't Updated)",
+        conf_opt_checkin: "Status Looks Outdated? Request a Circle Check-In",
         conf_role_lend: "Lender / Owner role: Confirm handoff when giving the book, and confirm return when it comes back.",
         conf_role_pass: "Pass Along recipient / holder role: Confirm handoff when received, and mark Available again when finished or ready to pass on.",
         conf_fallback_note: "If someone forgets to update status, any verified member can flag a Check-In for circle follow-up.",
@@ -1518,7 +1518,7 @@
         conf_rec_hint: "Pass Alongの本は、メンバー招待IDを持つサークルメンバーであれば誰でも読了後に「貸出可能」へ戻せます。",
         conf_btn_submit: "認証してステータスを更新",
         conf_err_lend_owner_only: "Lend（貸出）の本は、登録した持ち主本人のメンバー招待IDとメールアドレスでのみステータスを更新できます。",
-        conf_opt_checkin: "ステータス確認を申請する（未更新・確認が必要な場合）",
+        conf_opt_checkin: "ステータスが古いままの場合：確認リクエストを送る",
         conf_role_lend: "出品オーナーの役割：受け渡し時に「貸出中」、返却確認後に「貸出可能」へ更新してください。",
         conf_role_pass: "Pass Along受取人・現在の所持者の役割：受け取り時に「貸出中」、読み終えて次へ回す際に「貸出可能」へ戻してください。",
         conf_fallback_note: "ステータスが更新されない場合でも、登録メンバーから確認リクエスト（Check-In）を送れます。",
