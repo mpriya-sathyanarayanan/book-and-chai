@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Book & Chai — Reading Circle Across Japan</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- EmailJS SDK for automatic member welcome & book request emails -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif) & Inter (Clean Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Noto+Sans+JP:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <script>
+    if (window.tailwind) {
+      window.tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              cream: "#F8F6F1",
+              creamAlt: "#F2EFE8",
+              ink: "#1E1D1B",
+              sepia: "#686259",
+              terracotta: "#A84A2F",
+              forest: "#233934",
+              hairline: "#E3DDD2"
+            },
+            fontFamily: {
+              editorial: ["Newsreader", "Georgia", "serif"],
+              sans: ["Inter", "Noto Sans JP", "system-ui", "sans-serif"]
+            }
+          }
+        }
+      };
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #F8F6F1;
+      color: #1E1D1B;
+      font-family: "Inter", "Noto Sans JP", sans-serif;
+    }
+    .font-editorial {
+      font-family: "Newsreader", Georgia, serif;
+    }
+    .stamp-pass {
+      color: #233934;
+      border: 1px solid rgba(35, 57, 52, 0.35);
+      background-color: rgba(35, 57, 52, 0.05);
+    }
+    .stamp-lend {
+      color: #A84A2F;
+      border: 1px solid rgba(168, 74, 47, 0.35);
+      background-color: rgba(168, 74, 47, 0.05);
+    }
+    .book-cover-mini {
+      box-shadow: inset 4px 0 8px rgba(0, 0, 0, 0.22), 0 2px 6px rgba(30, 29, 27, 0.08);
+    }
+    select.editorial-select {
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23686259' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.65rem center;
+      background-size: 12px 12px;
+      padding-right: 1.85rem;
+    }
+
+    :root {
+      --bc-paper: #f7f4ec;
+      --bc-paper-deep: #eee9de;
+      --bc-card: #fffdf8;
+      --bc-ink: #202b27;
+      --bc-muted: #77766b;
+      --bc-line: #ded8ca;
+      --bc-green: #29483d;
+      --bc-green-dark: #1d352d;
+      --bc-rust: #a85d43;
+      --bc-shadow: 0 14px 40px rgba(43, 48, 39, .07);
+    }
+
+    html { scroll-padding-top: 6rem; }
+    body {
+      background:
+        radial-gradient(ellipse at 8% 5%, rgba(206, 190, 157, .17), transparent 32rem),
+        var(--bc-paper) !important;
+      color: var(--bc-ink) !important;
+      font-family: "Inter", "Noto Sans JP", system-ui, sans-serif;
+      letter-spacing: .005em;
+      -webkit-font-smoothing: antialiased;
+    }
+    ::selection { background: rgba(168, 93, 67, .2); color: var(--bc-ink); }
+    a, button, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+    button, a { transition: color .2s ease, background-color .2s ease, border-color .2s ease, box-shadow .2s ease, transform .2s ease; }
+    a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+      outline: 2px solid var(--bc-rust) !important;
+      outline-offset: 3px;
+    }
+
+    /* Header */
+    header.sticky {
+      background: rgba(247, 244, 236, .9) !important;
+      border-color: rgba(210, 203, 188, .8) !important;
+      box-shadow: 0 5px 24px rgba(35, 43, 36, .035);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    header.sticky > div { max-width: 1160px !important; height: 78px !important; }
+    header a.font-editorial {
+      color: var(--bc-green-dark) !important;
+      letter-spacing: -.055em !important;
+      font-weight: 500 !important;
+    }
+    #lang-btn-en, #lang-btn-ja, #nav-menu-btn {
+      border-radius: 999px !important;
+      padding: .55rem .9rem !important;
+    }
+    #lang-btn-en { background: var(--bc-green) !important; color: #fffdf8 !important; }
+    #lang-btn-ja, #nav-menu-btn { background: rgba(255,253,248,.8) !important; }
+    #nav-menu-drawer {
+      border-radius: 14px !important;
+      border-color: var(--bc-line) !important;
+      background: var(--bc-card) !important;
+      box-shadow: 0 20px 55px rgba(32,43,39,.14) !important;
+      padding: .65rem !important;
+    }
+    #nav-menu-drawer a, #nav-menu-drawer button { border-radius: 9px; padding-top: .7rem; padding-bottom: .7rem; }
+
+    /* Shared page width and section rhythm */
+    body > section > div,
+    body > footer > div { max-width: 1160px !important; }
+    body > section { border-color: var(--bc-line) !important; }
+    #two-tier, #catalog, #pledge { padding-top: 5.2rem !important; padding-bottom: 5.2rem !important; }
+    #handoff { padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
+
+    /* Hero */
+    body > section:first-of-type {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding-top: clamp(5.5rem, 10vw, 8.5rem) !important;
+      padding-bottom: clamp(5.5rem, 9vw, 8rem) !important;
+      background:
+        linear-gradient(110deg, rgba(247,244,236,.98) 0%, rgba(247,244,236,.94) 57%, rgba(232,225,210,.62) 100%);
+    }
+    body > section:first-of-type::after {
+      content: "読";
+      position: absolute;
+      z-index: -1;
+      right: max(5vw, calc((100vw - 1160px)/2));
+      top: 50%;
+      transform: translateY(-53%) rotate(7deg);
+      color: rgba(41,72,61,.055);
+      font-family: "Noto Sans JP", sans-serif;
+      font-size: clamp(15rem, 34vw, 31rem);
+      font-weight: 600;
+      line-height: .8;
+      pointer-events: none;
+    }
+    body > section:first-of-type > div { position: relative; z-index: 1; }
+    body > section:first-of-type h1 {
+      max-width: 850px;
+      color: var(--bc-green-dark) !important;
+      font-size: clamp(3rem, 6.8vw, 6.1rem) !important;
+      line-height: 1.02 !important;
+      letter-spacing: -.055em !important;
+      text-wrap: balance;
+    }
+    body > section:first-of-type p[data-i18n="hero_subtitle"] {
+      max-width: 610px !important;
+      margin-top: 1.65rem !important;
+      color: #62685f !important;
+      font-size: clamp(1rem, 1.5vw, 1.16rem) !important;
+      line-height: 1.85 !important;
+    }
+    body > section:first-of-type [data-i18n="hero_badge"] {
+      color: var(--bc-rust) !important;
+      letter-spacing: .16em !important;
+      font-size: .68rem !important;
+      font-weight: 600;
+    }
+    body > section:first-of-type a[href*="instagram"] { font-weight: 600; }
+    body > section:first-of-type a[data-i18n="hero_cta_browse"],
+    body > section:first-of-type button[data-i18n="hero_cta_add"],
+    body > section:first-of-type button[data-i18n="hero_cta_join"] {
+      border-radius: 999px !important;
+      padding: .9rem 1.45rem !important;
+      font-size: .82rem !important;
+      box-shadow: 0 5px 14px rgba(32,43,39,.06);
+    }
+    body > section:first-of-type a[data-i18n="hero_cta_browse"] {
+      background: var(--bc-green) !important;
+      color: #fffdf8 !important;
+    }
+    body > section:first-of-type a[data-i18n="hero_cta_browse"]:hover { background: var(--bc-green-dark) !important; transform: translateY(-2px); }
+    body > section:first-of-type button[data-i18n="hero_cta_add"] { background: var(--bc-card) !important; }
+    body > section:first-of-type button[data-i18n="hero_cta_join"] { border-color: rgba(168,93,67,.45) !important; }
+
+    /* Editorial headings */
+    h2.font-editorial {
+      color: var(--bc-green-dark) !important;
+      letter-spacing: -.035em !important;
+      font-size: clamp(2rem, 3.4vw, 2.8rem) !important;
+      line-height: 1.12 !important;
+    }
+    h3.font-editorial { letter-spacing: -.025em !important; }
+    [data-i18n$="_eyebrow"], [data-i18n="hero_badge"] {
+      letter-spacing: .16em !important;
+      font-weight: 600 !important;
+    }
+    .text-sepia { color: var(--bc-muted) !important; }
+    .text-terracotta { color: var(--bc-rust) !important; }
+
+    /* Two-tier shelf */
+    #two-tier .grid.sm\:grid-cols-2 {
+      overflow: hidden;
+      border: 1px solid var(--bc-line) !important;
+      border-radius: 20px !important;
+      background: rgba(255,253,248,.65) !important;
+      box-shadow: var(--bc-shadow);
+    }
+    #two-tier .grid.sm\:grid-cols-2 > div { padding: clamp(1.5rem, 4vw, 3rem) !important; }
+    .stamp-pass, .stamp-lend {
+      border-radius: 999px !important;
+      padding: .42rem .8rem !important;
+      letter-spacing: .1em !important;
+    }
+    .stamp-pass { color: var(--bc-green) !important; border-color: rgba(41,72,61,.28) !important; background: rgba(41,72,61,.07) !important; }
+    .stamp-lend { color: var(--bc-rust) !important; border-color: rgba(168,93,67,.28) !important; background: rgba(168,93,67,.07) !important; }
+
+    /* Community catalog */
+    #catalog { background: rgba(238,233,222,.42); }
+    #catalog > div > div:first-child { margin-bottom: 2rem !important; }
+    #catalog button[data-i18n="shelf_add_btn"] {
+      border-radius: 999px !important;
+      padding: .75rem 1.15rem !important;
+      border-color: var(--bc-green) !important;
+      color: var(--bc-green) !important;
+    }
+    #catalog button[data-i18n="shelf_add_btn"]:hover { background: var(--bc-green) !important; color: #fffdf8 !important; }
+    #catalog > div > div:nth-child(2) {
+      padding: 1.1rem 1.2rem 1.25rem !important;
+      border: 1px solid var(--bc-line) !important;
+      border-radius: 16px !important;
+      background: rgba(255,253,248,.85);
+    }
+    .tier-btn {
+      border-radius: 999px !important;
+      padding: .58rem 1rem !important;
+    }
+    .tier-btn[data-tier="all"] { background: var(--bc-green) !important; color: #fffdf8 !important; }
+    #search-input, #status-filter, select.editorial-select {
+      min-height: 42px;
+      border-radius: 10px !important;
+      border-color: var(--bc-line) !important;
+      background-color: #fffdf8 !important;
+      font-size: .78rem !important;
+    }
+    #search-input { padding-left: .9rem !important; }
+    #books-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+      padding-top: 1.4rem;
+      border: 0 !important;
+    }
+    #books-list article {
+      min-width: 0;
+      padding: 1.25rem !important;
+      border: 1px solid var(--bc-line);
+      border-radius: 16px;
+      background: var(--bc-card);
+      box-shadow: 0 5px 18px rgba(43,48,39,.035);
+      transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+    }
+    #books-list article:hover {
+      transform: translateY(-3px);
+      border-color: #c9c0ae;
+      box-shadow: var(--bc-shadow);
+    }
+    #books-list article > div:first-child { gap: 1rem !important; }
+    #books-list .book-cover-mini {
+      width: 4.15rem !important;
+      height: 6rem !important;
+      border-radius: 4px 9px 9px 4px !important;
+      box-shadow: inset 5px 0 8px rgba(0,0,0,.2), 3px 5px 10px rgba(32,43,39,.13) !important;
+    }
+    #books-list h3 { font-size: 1.32rem !important; line-height: 1.15 !important; color: var(--bc-green-dark) !important; }
+    #books-list article > div:last-child { gap: .8rem !important; }
+    #books-list article > div:last-child button:first-child {
+      border-radius: 999px;
+      background: var(--bc-green);
+      color: #fffdf8;
+      padding: .62rem .95rem;
+      text-decoration: none !important;
+    }
+    #books-list article > div:last-child button:first-child:hover { background: var(--bc-green-dark); }
+    #books-list article > div:last-child button:last-child { text-decoration: underline; text-underline-offset: 4px; }
+    #empty-state { border: 1px dashed var(--bc-line); border-radius: 16px; margin-top: 1.5rem; }
+
+    /* Pledge and handoff */
+    #pledge .grid.sm\:grid-cols-2 > div {
+      padding: 1.35rem 1.4rem;
+      border: 1px solid var(--bc-line);
+      border-radius: 14px;
+      background: rgba(255,253,248,.68);
+    }
+    #pledge h3 { color: var(--bc-green-dark) !important; font-size: .95rem; }
+    #handoff > div > div {
+      padding: clamp(1.5rem, 4vw, 2.4rem) !important;
+      border-radius: 18px !important;
+      border-color: var(--bc-line) !important;
+      background: var(--bc-card) !important;
+      box-shadow: var(--bc-shadow);
+    }
+    #handoff button { border-radius: 999px !important; padding: .8rem 1.1rem !important; }
+
+    /* Footer */
+    footer {
+      background: #eae5d9 !important;
+      color: var(--bc-muted) !important;
+    }
+    footer .font-editorial { color: var(--bc-green-dark) !important; font-size: 1.8rem !important; }
+    footer a, footer button { text-underline-offset: 4px; }
+
+    /* Modals, forms, and notices */
+    [id$="-modal"] > div,
+    [id$="-modal"] .bg-white {
+      border-radius: 18px !important;
+    }
+    input:not([type="checkbox"]):not([type="radio"]),
+    select, textarea {
+      border-radius: 10px !important;
+    }
+    #toast-container > div { border-radius: 12px !important; box-shadow: 0 12px 32px rgba(32,43,39,.16); }
+
+    @media (max-width: 700px) {
+      header.sticky > div { height: 68px !important; }
+      header a.font-editorial { font-size: 1.8rem !important; }
+      body > section:first-of-type { padding-top: 4.5rem !important; padding-bottom: 4.7rem !important; }
+      body > section:first-of-type h1 { font-size: clamp(2.65rem, 12vw, 4.2rem) !important; }
+      body > section:first-of-type::after { right: -1.5rem; top: 67%; font-size: 16rem; }
+      #two-tier, #catalog, #pledge { padding-top: 3.8rem !important; padding-bottom: 3.8rem !important; }
+      #books-list { grid-template-columns: 1fr; gap: .8rem; }
+      #books-list article { padding: 1rem !important; }
+      #books-list article > div:first-child { gap: .85rem !important; }
+      #books-list article > div:last-child { flex-direction: row !important; align-items: center !important; }
+      #catalog > div > div:nth-child(2) { padding: .9rem !important; }
+      #search-input { min-width: 0; flex: 1 1 9rem; }
+      #status-filter { max-width: 9rem; }
+      #pledge .grid.sm\:grid-cols-2 { gap: .75rem !important; }
+      #pledge .grid.sm\:grid-cols-2 > div { padding: 1.1rem !important; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-terracotta/15 selection:text-ink">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full px-4 sm:px-0 pointer-events-none"></div>
+
+  <!-- Minimalist Top Header -->
+  <header class="sticky top-0 z-40 bg-cream/95 backdrop-blur-xs border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4 relative">
+      <a href="#" class="font-editorial text-3xl sm:text-4xl font-medium tracking-tight text-ink whitespace-nowrap">
+        Book & Chai
+      </a>
+
+      <div class="flex items-center gap-2.5">
+        <!-- Bilingual Toggle -->
+        <div class="inline-flex items-center border border-hairline rounded-sm overflow-hidden bg-white shrink-0">
+          <button id="lang-btn-en" onclick="setLanguage('en')" class="px-2.5 py-1 text-[11px] font-medium bg-ink text-cream transition-colors cursor-pointer">
+            EN
+          </button>
+          <button id="lang-btn-ja" onclick="setLanguage('ja')" class="px-2.5 py-1 text-[11px] font-medium text-sepia hover:text-ink transition-colors cursor-pointer">
+            日本語
+          </button>
+        </div>
+
+        <!-- Clean Menu Trigger -->
+        <button
+          id="nav-menu-btn"
+          onclick="toggleNavMenu()"
+          aria-label="Toggle Menu"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 border border-hairline rounded-sm bg-white text-xs font-medium text-ink hover:border-ink transition-colors cursor-pointer shrink-0"
+        >
+          <span data-i18n="nav_menu">Menu</span>
+          <span aria-hidden="true">☰</span>
+        </button>
+      </div>
+
+      <!-- Dropdown Menu Drawer -->
+      <div id="nav-menu-drawer" class="hidden absolute right-5 sm:right-8 top-16 w-56 bg-cream border border-hairline rounded-sm shadow-lg py-2 z-50">
+        <a href="#two-tier" onclick="closeNavMenu()" data-i18n="nav_two_tier" class="block px-4 py-2 text-xs text-sepia hover:text-ink hover:bg-creamAlt transition-colors">
+          Two-Tier Shelf
+        </a>
+        <a href="#catalog" onclick="closeNavMenu()" data-i18n="nav_bookshelf" class="block px-4 py-2 text-xs text-sepia hover:text-ink hover:bg-creamAlt transition-colors">
+          Bookshelf
+        </a>
+        <a href="#pledge" onclick="closeNavMenu()" data-i18n="nav_book_care" class="block px-4 py-2 text-xs text-sepia hover:text-ink hover:bg-creamAlt transition-colors">
+          Book Care
+        </a>
+        <button onclick="openModal('mail-modal')" data-i18n="nav_mail" class="w-full text-left px-4 py-2 text-xs text-sepia hover:text-ink hover:bg-creamAlt transition-colors cursor-pointer">
+          Mail & Handoff
+        </button>
+        <button onclick="openModal('contact-modal')" data-i18n="nav_contact" class="w-full text-left px-4 py-2 text-xs text-sepia hover:text-ink hover:bg-creamAlt transition-colors cursor-pointer">
+          Contact
+        </button>
+        <div class="my-1.5 border-t border-hairline"></div>
+        <button onclick="openModal('invite-modal')" data-i18n="nav_invite" class="w-full text-left px-4 py-2 text-xs font-medium text-terracotta hover:bg-creamAlt transition-colors cursor-pointer">
+          Join Circle →
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="pt-14 pb-16 sm:pt-20 sm:pb-20 border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-wrap items-center gap-2 text-xs tracking-widest text-sepia mb-5">
+        <span data-i18n="hero_badge" class="uppercase">Closed-Circle Library · Across Japan</span>
+        <span>·</span>
+        <a href="https://www.instagram.com/bookandchai.circle/" target="_blank" rel="noopener noreferrer" class="normal-case text-ink hover:text-terracotta transition-colors">
+          @bookandchai.circle
+        </a>
+      </div>
+
+      <h1 data-i18n="hero_title" class="font-editorial text-3xl sm:text-5xl text-ink tracking-tight leading-[1.14]">
+        An English reading circle across Japan.
+      </h1>
+
+      <p data-i18n="hero_subtitle" class="mt-5 text-base text-sepia max-w-xl leading-relaxed">
+        English books in Japan are precious and often carried across oceans. We are a small, vouched circle of open-minded readers.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center gap-3">
+        <a href="#catalog" data-i18n="hero_cta_browse" class="px-5 py-2.5 rounded-sm bg-ink text-cream text-xs sm:text-sm font-medium hover:bg-ink/90 transition-colors">
+          Browse the Shelf
+        </a>
+        <button onclick="openModal('add-book-modal')" data-i18n="hero_cta_add" class="px-5 py-2.5 rounded-sm border border-hairline bg-white text-ink text-xs sm:text-sm font-medium hover:border-ink transition-colors cursor-pointer">
+          Add Book
+        </button>
+        <button onclick="openModal('invite-modal')" data-i18n="hero_cta_join" class="px-5 py-2.5 rounded-sm border border-terracotta/40 text-terracotta text-xs sm:text-sm font-medium hover:bg-terracotta hover:text-cream transition-colors cursor-pointer">
+          Join Circle
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two-Tier Shelf Section -->
+  <section id="two-tier" class="py-14 sm:py-16 border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="mb-8">
+        <p data-i18n="tier_eyebrow" class="text-[11px] uppercase tracking-widest text-sepia">How Sharing Works</p>
+        <h2 data-i18n="tier_title" class="font-editorial text-2xl sm:text-3xl text-ink mt-1">The Two-Tier Shelf</h2>
+        <p data-i18n="tier_intro" class="text-sm text-sepia mt-2 max-w-xl leading-relaxed">
+          Owners choose one of two stamps when listing so casual paperbacks circulate freely while cherished editions return home intact.
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 border border-hairline bg-creamAlt/35 divide-y sm:divide-y-0 sm:divide-x divide-hairline">
+        <div class="p-6 sm:p-8">
+          <span data-i18n="tier_pass_badge" class="stamp-pass inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-xs">
+            Pass Along
+          </span>
+          <h3 data-i18n="tier_pass_heading" class="font-editorial text-xl text-ink mt-4">
+            Keep or re-list freely
+          </h3>
+          <p data-i18n="tier_pass_desc" class="text-xs sm:text-sm text-sepia mt-2 leading-relaxed">
+            A permanent handoff for finished paperbacks. No return deadline—keep it on your shelf or pass it along to the next reader in Japan.
+          </p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <span data-i18n="tier_lend_badge" class="stamp-lend inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-xs">
+            Lend · 30 Days
+          </span>
+          <h3 data-i18n="tier_lend_heading" class="font-editorial text-xl text-ink mt-4">
+            Return in original condition
+          </h3>
+          <p data-i18n="tier_lend_desc" class="text-xs sm:text-sm text-sepia mt-2 leading-relaxed">
+            A 30-day loan for hardcovers, tech books, and personal favorites. Strict bookmarks-only care; renewable if nobody is waiting.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Community Bookshelf Section -->
+  <section id="catalog" class="py-14 sm:py-16 border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-7">
+        <div>
+          <p data-i18n="shelf_eyebrow" class="text-[11px] uppercase tracking-widest text-sepia">Live Catalog</p>
+          <h2 data-i18n="shelf_title" class="font-editorial text-2xl sm:text-3xl text-ink mt-1">Community Bookshelf</h2>
+        </div>
+
+        <button onclick="openModal('add-book-modal')" data-i18n="shelf_add_btn" class="self-start sm:self-auto px-4 py-2 rounded-sm border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-cream transition-colors cursor-pointer">
+          + Add Book
+        </button>
+      </div>
+
+      <!-- Filter Controls -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-6 border-b border-hairline">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-tier="all" onclick="setTierFilter('all')" data-i18n="filter_all" class="tier-btn px-3 py-1.5 rounded-sm text-xs font-medium bg-ink text-cream transition-colors cursor-pointer">
+            All
+          </button>
+          <button data-tier="pass-along" onclick="setTierFilter('pass-along')" data-i18n="filter_pass" class="tier-btn px-3 py-1.5 rounded-sm text-xs font-medium border border-hairline text-sepia hover:text-ink transition-colors cursor-pointer">
+            Pass Along
+          </button>
+          <button data-tier="lend" onclick="setTierFilter('lend')" data-i18n="filter_lend" class="tier-btn px-3 py-1.5 rounded-sm text-xs font-medium border border-hairline text-sepia hover:text-ink transition-colors cursor-pointer">
+            Lend · 30d
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <input
+            type="text"
+            id="search-input"
+            oninput="renderBooks()"
+            data-i18n-placeholder="search_placeholder"
+            placeholder="Search title, author, city..."
+            class="w-full sm:w-52 px-3 py-1.5 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink"
+          />
+          <select id="status-filter" onchange="renderBooks()" class="editorial-select pl-3 py-1.5 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink cursor-pointer">
+            <option value="all" data-i18n="status_all">All Status</option>
+            <option value="Available" data-i18n="status_available">Available</option>
+            <option value="Requested" data-i18n="status_requested">Requested</option>
+            <option value="Borrowed" data-i18n="status_borrowed">Borrowed</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Books List -->
+      <div id="books-list" class="divide-y divide-hairline"></div>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-12 text-center">
+        <p data-i18n="empty_title" class="font-editorial text-lg text-ink">No matching books found on the shelf.</p>
+        <button onclick="resetFilters()" data-i18n="empty_reset" class="mt-3 text-xs underline underline-offset-4 text-sepia hover:text-ink cursor-pointer">
+          Reset filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- The Book Lovers' Pledge -->
+  <section id="pledge" class="py-14 sm:py-16 border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="mb-8">
+        <p data-i18n="pledge_eyebrow" class="text-[11px] uppercase tracking-widest text-sepia">Book Care & Etiquette</p>
+        <h2 data-i18n="pledge_title" class="font-editorial text-2xl sm:text-3xl text-ink mt-1">The Book Lovers’ Pledge</h2>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-6 text-sm">
+        <div>
+          <h3 data-i18n="pledge_1_title" class="font-medium text-ink">1. Bookmarks Only</h3>
+          <p data-i18n="pledge_1_desc" class="text-xs text-sepia mt-1 leading-relaxed">
+            Never fold page corners or crack spines flat. Use a bookmark for every session.
+          </p>
+        </div>
+
+        <div>
+          <h3 data-i18n="pledge_2_title" class="font-medium text-ink">2. Dry & Chai-Safe</h3>
+          <p data-i18n="pledge_2_desc" class="text-xs text-sepia mt-1 leading-relaxed">
+            Carry and mail books in a protective sleeve, and keep drinks safely aside while reading.
+          </p>
+        </div>
+
+        <div>
+          <h3 data-i18n="pledge_3_title" class="font-medium text-ink">3. 30-Day Return Check-In</h3>
+          <p data-i18n="pledge_3_desc" class="text-xs text-sepia mt-1 leading-relaxed">
+            Return Lend books within 30 days, or check in early with the owner if you need extra time.
+          </p>
+        </div>
+
+        <div>
+          <h3 data-i18n="pledge_4_title" class="font-medium text-ink">4. Quick Handoff Photo</h3>
+          <p data-i18n="pledge_4_desc" class="text-xs text-sepia mt-1 leading-relaxed">
+            Share a cover snapshot at handoff so condition stays clear and effortless for everyone.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Compact Mail & Handoff Summary Card -->
+  <section id="handoff" class="py-12 sm:py-14 border-b border-hairline">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="p-6 bg-white border border-hairline rounded-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <p data-i18n="mail_summary_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Postage Paid by Receiver</p>
+          <h3 data-i18n="mail_summary_title" class="font-editorial text-xl text-ink mt-1">Mail & Handoff Across Japan</h3>
+          <p data-i18n="mail_summary_desc" class="text-xs text-sepia mt-1.5 leading-relaxed max-w-lg">
+            Free same-city station handoffs, or nationwide flat-rate Japan Post envelopes (Click Post ¥185, Smart Letter ¥210, Letter Pack Light ¥430).
+          </p>
+        </div>
+
+        <button onclick="openModal('mail-modal')" data-i18n="mail_summary_btn" class="self-start sm:self-center shrink-0 px-4 py-2 rounded-sm border border-ink text-xs font-medium text-ink hover:bg-ink hover:text-cream transition-colors cursor-pointer">
+          View Postage & Mail Guide ↗
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Minimal Two-Column Footer -->
+  <footer class="py-12 bg-creamAlt/60 text-xs text-sepia">
+    <div class="max-w-5xl mx-auto px-5 sm:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-8 pb-8 border-b border-hairline">
+        <div class="max-w-sm">
+          <p class="font-editorial text-xl text-ink">Book & Chai</p>
+          <p data-i18n="footer_tagline" class="mt-2 leading-relaxed">
+            An invite-only English reading circle across Japan—rooted in the Indian expat community and warm to all open-minded book lovers—sharing books via local station handoffs or flat-rate Japan Post mail.
+          </p>
+        </div>
+
+        <div>
+          <p data-i18n="footer_contact_heading" class="text-[11px] uppercase tracking-widest text-ink font-medium mb-2.5">Contact</p>
+          <ul class="space-y-2">
+            <li>
+              <button onclick="openModal('contact-modal')" data-i18n="footer_contact_link" class="hover:text-ink transition-colors cursor-pointer">
+                Contact Us
+              </button>
+            </li>
+            <li>
+              <a href="mailto:bookandchai.circle@gmail.com" class="text-ink underline underline-offset-4 hover:text-terracotta transition-colors">
+                bookandchai.circle@gmail.com
+              </a>
+            </li>
+            <li>
+              <a href="https://www.instagram.com/bookandchai.circle/" target="_blank" rel="noopener noreferrer" class="hover:text-ink transition-colors">
+                @bookandchai.circle
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px]">
+        <p data-i18n="footer_copy">© Book & Chai — Reading Circle Across Japan</p>
+        <p data-i18n="footer_note">Invite-only community · Handle every page with care.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- MODAL 1: REQUEST / WAITLIST A BOOK         -->
+  <!-- ========================================== -->
+  <div id="request-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 overflow-y-auto">
+    <div class="bg-cream rounded-sm max-w-md w-full p-6 sm:p-7 border border-hairline shadow-xl relative my-8">
+      <button onclick="closeModal('request-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
+
+      <p id="req-modal-eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Request Book</p>
+      <h3 id="req-modal-title" class="font-editorial text-2xl text-ink mt-1">Book Title</h3>
+      <p id="req-modal-meta" class="text-xs text-sepia mt-1"></p>
+
+      <!-- Request Confirmation Box -->
+      <div id="req-sent-box" class="hidden mt-5 p-4 bg-white border border-forest/30 rounded-sm">
+        <p data-i18n="req_sent_badge" class="text-[10px] uppercase tracking-wider text-forest font-semibold">Request Logged · Check Your Inbox</p>
+        <p id="req-sent-status" class="text-xs text-ink mt-1.5 leading-relaxed"></p>
+        <p data-i18n="req_sent_hint" class="text-[11px] text-sepia mt-1.5 leading-relaxed">
+          We’ve sent a copy of your request details to your email—please check your inbox (and spam folder just in case) and communicate further to arrange the handover of the book.
+        </p>
+        <div class="mt-3 pt-2.5 border-t border-hairline flex items-center justify-end">
+          <button type="button" onclick="closeModal('request-modal')" data-i18n="req_btn_done" class="text-xs text-sepia hover:text-ink underline underline-offset-4 cursor-pointer">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <form id="req-form" onsubmit="submitBookRequest(event)" class="mt-5 space-y-3.5">
+        <input type="hidden" id="req-book-id" />
+
+        <div>
+          <label data-i18n="req_label_name" class="block text-xs font-medium text-ink mb-1">Your Name *</label>
+          <input type="text" id="req-member-name" required data-i18n-placeholder="req_ph_name" placeholder="Your full name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="req_label_contact" class="block text-xs font-medium text-ink mb-1">Email or Instagram Handle *</label>
+          <input type="text" id="req-contact" required data-i18n-placeholder="req_ph_contact" placeholder="you@example.com or @handle" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="req_label_handoff" class="block text-xs font-medium text-ink mb-1">Handoff Preference *</label>
+          <select id="req-handoff" onchange="toggleRequestPostalNote()" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
+            <option value="Local Station Handoff (Free)" data-i18n="req_opt_station">Local Station Handoff (Free)</option>
+            <option value="Japan Post Mail (Click Post ¥185 - Receiver Pays)" data-i18n="req_opt_clickpost">Japan Post Mail: Click Post (¥185 · Receiver Pays)</option>
+            <option value="Japan Post Mail (Smart Letter ¥210 - Receiver Pays)" data-i18n="req_opt_smartletter">Japan Post Mail: Smart Letter (¥210 · Receiver Pays)</option>
+            <option value="Japan Post Mail (Letter Pack Light ¥430 - Receiver Pays)" data-i18n="req_opt_letterpack">Japan Post Mail: Letter Pack Light (¥430 · Receiver Pays)</option>
+          </select>
+          <p id="req-postal-note" data-i18n="req_postal_note" class="hidden mt-1.5 text-[11px] text-sepia leading-relaxed">
+            Flat-rate Japan Post envelopes are sender-prepaid—receiver reimburses postage via PayPay or sends a Click Post PDF label.
+          </p>
+        </div>
+
+        <div>
+          <label data-i18n="req_label_station" class="block text-xs font-medium text-ink mb-1">City / Nearest Station *</label>
+          <input type="text" id="req-station" required data-i18n-placeholder="req_ph_station" placeholder="e.g., Yokohama Station, Shibuya, Umeda" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <label class="flex items-start gap-2 pt-1 cursor-pointer">
+          <input type="checkbox" required class="mt-0.5 accent-ink" />
+          <span data-i18n="req_pledge_check" class="text-[11px] text-sepia leading-relaxed">
+            I agree to the Book Lovers’ Pledge (bookmarks only, dry & chai-safe, and timely return/handoff).
+          </span>
+        </label>
+
+        <button type="submit" class="w-full py-2.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors cursor-pointer">
+          <span id="req-submit-btn-text">Submit Book Request</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 2: ADD A BOOK                        -->
+  <!-- ========================================== -->
+  <div id="add-book-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 overflow-y-auto">
+    <div class="bg-cream rounded-sm max-w-md w-full p-6 sm:p-7 border border-hairline shadow-xl relative my-8">
+      <button onclick="closeModal('add-book-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
+
+      <p data-i18n="add_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Share With Circle</p>
+      <h3 data-i18n="add_title" class="font-editorial text-2xl text-ink mt-1">Add a Book to the Shelf</h3>
+
+      <form onsubmit="submitNewBook(event)" class="mt-5 space-y-3.5">
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label data-i18n="add_label_id" class="text-xs font-medium text-ink">Member Invite ID *</label>
+            <button type="button" onclick="switchToInviteModal()" data-i18n="add_get_id_link" class="text-[11px] text-terracotta underline underline-offset-2 cursor-pointer">
+              Need an ID? Join Circle →
+            </button>
+          </div>
+          <input type="text" id="new-member-id" required data-i18n-placeholder="add_ph_id" placeholder="BC-XXXX-000" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs uppercase text-ink focus:outline-none focus:border-ink" />
+          <p id="add-id-error" class="hidden mt-1 text-[11px] text-terracotta"></p>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="add_label_title" class="block text-xs font-medium text-ink mb-1">Book Title *</label>
+            <input type="text" id="new-title" required data-i18n-placeholder="add_ph_title" placeholder="Enter book title" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label data-i18n="add_label_author" class="block text-xs font-medium text-ink mb-1">Author *</label>
+            <input type="text" id="new-author" required data-i18n-placeholder="add_ph_author" placeholder="Enter author name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="add_label_tier" class="block text-xs font-medium text-ink mb-1">Shelf Tier *</label>
+            <select id="new-tier" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
+              <option value="pass-along" data-i18n="add_opt_pass">Pass Along</option>
+              <option value="lend" data-i18n="add_opt_lend">Lend · 30 Days</option>
+            </select>
+          </div>
+          <div>
+            <label data-i18n="add_label_city" class="block text-xs font-medium text-ink mb-1">Your City / Hub *</label>
+            <input type="text" id="new-city" required data-i18n-placeholder="add_ph_city" placeholder="e.g., Yokohama / Nationwide" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="add_label_owner" class="block text-xs font-medium text-ink mb-1">Your Name *</label>
+            <input type="text" id="new-owner" required data-i18n-placeholder="add_ph_owner" placeholder="Your display name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label data-i18n="add_label_email" class="block text-xs font-medium text-ink mb-1">Your Email ID *</label>
+            <input type="email" id="new-owner-email" required data-i18n-placeholder="add_ph_email" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+        </div>
+
+        <div>
+          <label data-i18n="add_label_note" class="block text-xs font-medium text-ink mb-1">Short Note & Condition</label>
+          <input type="text" id="new-note" data-i18n-placeholder="add_ph_note" placeholder="e.g., Paperback, clean copy — happy to ship nationwide." class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <button type="submit" data-i18n="add_btn_submit" class="w-full py-2.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors cursor-pointer">
+          Publish to Bookshelf
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 3: JOIN CIRCLE / GENERATE MEMBER ID  -->
+  <!-- ========================================== -->
+  <div id="invite-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 overflow-y-auto">
+    <div class="bg-cream rounded-sm max-w-md w-full p-6 sm:p-7 border border-hairline shadow-xl relative my-8">
+      <button onclick="closeModal('invite-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
+
+      <p data-i18n="inv_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Closed-Circle Entry</p>
+      <h3 data-i18n="inv_title" class="font-editorial text-2xl text-ink mt-1">Join the Circle</h3>
+      <p data-i18n="inv_subtitle" class="text-xs text-sepia mt-1 leading-relaxed">
+        Receive your Member Invite ID immediately so you can list and borrow books across Japan.
+      </p>
+
+      <!-- Issued ID Confirmation Box -->
+      <div id="inv-issued-box" class="hidden mt-4 p-4 bg-white border border-forest/30 rounded-sm">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <p data-i18n="inv_issued_label" class="text-[10px] uppercase tracking-wider text-sepia">Your Member Invite ID</p>
+            <p id="inv-issued-id" class="font-editorial text-xl font-semibold text-forest mt-0.5">BC-XXXX-000</p>
+          </div>
+          <button type="button" onclick="copyIssuedId()" data-i18n="inv_btn_copy" class="px-3 py-1.5 rounded-sm border border-hairline text-xs font-medium text-ink hover:border-ink cursor-pointer">
+            Copy ID
+          </button>
+        </div>
+        <p id="inv-auto-email-status" class="text-[11px] text-forest font-medium mt-2"></p>
+        <p data-i18n="inv_issued_note" class="text-[11px] text-sepia mt-1.5 leading-relaxed">
+          We’ve sent a copy of your Member Invite ID to your email—please check your inbox (and spam folder just in case).
+        </p>
+        <div class="mt-3 flex items-center justify-end pt-2.5 border-t border-hairline">
+          <button type="button" onclick="useIssuedIdToAddBook()" data-i18n="inv_btn_add_now" class="text-xs font-medium text-terracotta underline underline-offset-4 cursor-pointer">
+            List Your First Book Now →
+          </button>
+        </div>
+      </div>
+
+      <form id="inv-form" onsubmit="submitInviteRequest(event)" class="mt-4 space-y-3">
+        <div>
+          <label data-i18n="inv_label_name" class="block text-xs font-medium text-ink mb-1">Full Name *</label>
+          <input type="text" id="inv-name" required data-i18n-placeholder="inv_ph_name" placeholder="Your full name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label data-i18n="inv_label_email" class="block text-xs font-medium text-ink mb-1">Email ID *</label>
+            <input type="email" id="inv-email" required data-i18n-placeholder="inv_ph_email" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+          <div>
+            <label data-i18n="inv_label_phone" class="block text-xs font-medium text-ink mb-1">Phone Number *</label>
+            <input type="tel" id="inv-phone" required data-i18n-placeholder="inv_ph_phone" placeholder="090-0000-0000" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          </div>
+        </div>
+
+        <div>
+          <label data-i18n="inv_label_city" class="block text-xs font-medium text-ink mb-1">City / Prefecture in Japan *</label>
+          <input type="text" id="inv-city" required data-i18n-placeholder="inv_ph_city" placeholder="e.g., Yokohama, Tokyo, Osaka, Fukuoka..." class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="inv_label_vouch" class="block text-xs font-medium text-ink mb-1">Vouched By or Short Intro *</label>
+          <input type="text" id="inv-vouch" required data-i18n-placeholder="inv_ph_vouch" placeholder="Friend who referred you, or what you enjoy reading" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="inv_label_book" class="block text-xs font-medium text-ink mb-1">1–2 English Books You’d Love to Share (Optional)</label>
+          <input type="text" id="inv-book" data-i18n-placeholder="inv_ph_book" placeholder="List 1–2 English book titles you can share" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <button type="submit" data-i18n="inv_btn_submit" class="w-full py-2.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors cursor-pointer">
+          Generate Member ID & Join
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 4: CONFIRM STATUS / HANDOFF          -->
+  <!-- ========================================== -->
+  <div id="confirm-status-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 overflow-y-auto">
+    <div class="bg-cream rounded-sm max-w-md w-full p-6 sm:p-7 border border-hairline shadow-xl relative my-8">
+      <button onclick="closeModal('confirm-status-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
+
+      <p data-i18n="conf_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Owner & Borrower Verification</p>
+      <h3 id="confirm-modal-title" class="font-editorial text-2xl text-ink mt-1">Confirm Book Status</h3>
+      <p id="confirm-modal-meta" class="text-xs text-sepia mt-1"></p>
+
+      <form onsubmit="submitConfirmStatus(event)" class="mt-5 space-y-3.5">
+        <input type="hidden" id="confirm-book-id" />
+
+        <div>
+          <label data-i18n="conf_action_label" class="block text-xs font-medium text-ink mb-1">Status Update *</label>
+          <select id="confirm-action" onchange="toggleRecipientEmailField()" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
+            <option value="mark-borrowed" data-i18n="conf_opt_borrowed">Confirm Handoff / Mark as Borrowed</option>
+            <option value="mark-available" data-i18n="conf_opt_available">Mark as Available Again (Returned / Ready to Pass Along)</option>
+          </select>
+        </div>
+
+        <div>
+          <label data-i18n="conf_email_label" class="block text-xs font-medium text-ink mb-1">Email ID Used When Listing Book *</label>
+          <input type="email" id="confirm-email" required data-i18n-placeholder="conf_email_ph" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="conf_id_label" class="block text-xs font-medium text-ink mb-1">Member Invite ID *</label>
+          <input type="text" id="confirm-member-id" required data-i18n-placeholder="conf_id_ph" placeholder="BC-XXXX-000" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs uppercase text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div id="confirm-recipient-wrap">
+          <label data-i18n="conf_rec_label" class="block text-xs font-medium text-ink mb-1">Recipient / Borrower Email (Optional)</label>
+          <input type="email" id="confirm-recipient-email" data-i18n-placeholder="conf_rec_ph" placeholder="borrower@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          <p data-i18n="conf_rec_hint" class="mt-1 text-[11px] text-sepia leading-relaxed">
+            For Pass Along books, adding the recipient’s email allows them to mark the book Available again after reading.
+          </p>
+        </div>
+
+        <p id="confirm-error" class="hidden text-[11px] text-terracotta"></p>
+
+        <button type="submit" data-i18n="conf_btn_submit" class="w-full py-2.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors cursor-pointer">
+          Verify & Update Status
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 5: MAIL & HANDOFF GUIDE              -->
+  <!-- ========================================== -->
+  <div id="mail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 overflow-y-auto">
+    <div class="bg-cream rounded-sm max-w-2xl w-full p-6 sm:p-8 border border-hairline shadow-xl relative my-8">
+      <button onclick="closeModal('mail-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
+
+      <p data-i18n="mail_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Postage Paid by Receiver</p>
+      <h3 data-i18n="mail_title" class="font-editorial text-2xl sm:text-3xl text-ink mt-1">Mail & Handoff Across Japan</h3>
+      <p data-i18n="mail_intro" class="text-xs sm:text-sm text-sepia mt-2 leading-relaxed">
+        Same-city station handoffs are free. For readers in other cities, flat-rate domestic mail envelopes drop straight into any red street postbox (no counter wait) and are always paid by the receiver (borrower):
+      </p>
+
+      <div class="mt-5 divide-y divide-hairline border border-hairline bg-white rounded-sm">
+        <div class="p-4 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-ink">Click Post（クリックポスト） <span class="text-forest font-semibold ml-1">¥185</span></p>
+            <p data-i18n="mail_cp_desc" class="text-xs text-sepia mt-0.5">Up to 3 cm thick / 1 kg · Tracked · Print label at home or konbini</p>
+          </div>
+          <a href="https://clickpost.jp/" target="_blank" rel="noopener noreferrer" class="shrink-0 px-3 py-1.5 border border-forest text-forest text-xs font-medium rounded-sm hover:bg-forest hover:text-cream transition-colors">
+            clickpost.jp ↗
+          </a>
+        </div>
+
+        <div class="p-4 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-ink">Smart Letter（スマートレター） <span class="text-forest font-semibold ml-1">¥210</span></p>
+            <p data-i18n="mail_sl_desc" class="text-xs text-sepia mt-0.5">A5 size, up to 2 cm thick / 1 kg · Pre-paid envelope (no printer needed)</p>
+          </div>
+          <a href="https://www.post.japanpost.jp/service/send/domestic/mail/smartletter/" target="_blank" rel="noopener noreferrer" data-i18n="mail_official" class="shrink-0 px-3 py-1.5 border border-hairline text-ink text-xs font-medium rounded-sm hover:border-ink transition-colors">
+            Official Info ↗
+          </a>
+        </div>
+
+        <div class="p-4 flex items-center justify-between gap-4">
+          <div>
+            <p class="text-sm font-medium text-ink">Letter Pack Light（レターパックライト） <span class="text-forest font-semibold ml-1">¥430</span></p>
+            <p data-i18n="mail_lp_desc" class="text-xs text-sepia mt-0.5">A4 size, up to 3 cm thick / 4 kg · Tracked · Thick hardcovers or 2 books</p>
+          </div>
+          <a href="https://www.post.japanpost.jp/service/letterpack/index_en.html" target="_blank" rel="noopener noreferrer" data-i18n="mail_official" class="shrink-0 px-3 py-1.5 border border-hairline text-ink text-xs font-medium rounded-sm hover:border-ink transition-colors">
+            Official Info ↗
+          </a>
+        </div>
+      </div>
+
+      <div class="mt-4 p-4 bg-white border border-hairline rounded-sm text-xs text-sepia leading-relaxed space-y-2">
+        <p>
+          <strong data-i18n="mail_how_title" class="text-ink">How receiver-paid postage works:</strong>
+          <span data-i18n="mail_how_intro">Click Post, Smart Letter, and Letter Pack Light are sender-prepaid (domestic flat-rate mail does not offer Atobarai or Chakubarai cash-on-delivery). Receivers cover postage in either of two ways:</span>
+        </p>
+        <ul class="list-disc pl-4 space-y-1">
+          <li>
+            <strong data-i18n="mail_paypay_label" class="text-ink">PayPay / Bank Reimbursement:</strong>
+            <span data-i18n="mail_paypay_desc">Sender pays ¥185–¥430 upfront and shares a photo of the label; receiver sends the exact amount via PayPay or bank transfer.</span>
+          </li>
+          <li>
+            <strong data-i18n="mail_pdf_label" class="text-ink">Receiver Sends the Click Post PDF:</strong>
+            <span data-i18n="mail_pdf_desc">Receiver pays ¥185 directly on clickpost.jp with both addresses and sends the PDF label to the sender to print and attach.</span>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- MODAL 6: CONTACT US                        -->
+  <!-- ========================================== -->
+  <div id="contact-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/45 p-4 overflow-y-auto">
+    <div class="bg-cream rounded-sm max-w-md w-full p-6 sm:p-7 border border-hairline shadow-xl relative my-8">
+      <button onclick="closeModal('contact-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
+
+      <p data-i18n="contact_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Get in Touch</p>
+      <h3 data-i18n="contact_title" class="font-editorial text-2xl text-ink mt-1">Contact Book & Chai</h3>
+      <p data-i18n="contact_subtitle" class="text-xs text-sepia mt-1 leading-relaxed">
+        Have a question about book sharing, postage, or joining the circle? Send us a note directly.
+      </p>
+
+      <form onsubmit="submitContactForm(event)" class="mt-5 space-y-3.5">
+        <div>
+          <label data-i18n="contact_name_label" class="block text-xs font-medium text-ink mb-1">Your Name *</label>
+          <input type="text" id="contact-name" required data-i18n-placeholder="contact_name_ph" placeholder="Your full name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="contact_email_label" class="block text-xs font-medium text-ink mb-1">Your Email *</label>
+          <input type="email" id="contact-email" required data-i18n-placeholder="contact_email_ph" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+        </div>
+
+        <div>
+          <label data-i18n="contact_topic_label" class="block text-xs font-medium text-ink mb-1">Topic</label>
+          <select id="contact-topic" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
+            <option value="General Question" data-i18n="contact_topic_general">General Question</option>
+            <option value="Book Handoff or Postage Help" data-i18n="contact_topic_handoff">Book Handoff or Postage Help</option>
+            <option value="Local Reading Meetup / Collaboration" data-i18n="contact_topic_collab">Local Reading Meetup / Collaboration</option>
+            <option value="Other" data-i18n="contact_topic_other">Other</option>
+          </select>
+        </div>
+
+        <div>
+          <label data-i18n="contact_msg_label" class="block text-xs font-medium text-ink mb-1">Message *</label>
+          <textarea id="contact-message" rows="3" required data-i18n-placeholder="contact_msg_ph" placeholder="How can we help?" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink"></textarea>
+        </div>
+
+        <button type="submit" data-i18n="contact_btn_submit" class="w-full py-2.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors cursor-pointer">
+          Send Message
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      setDoc,
+      updateDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/moedglpb";
+    const CIRCLE_EMAIL = "bookandchai.circle@gmail.com";
+    const STORAGE_LANG_KEY = "book_and_chai_lang_v1";
+    const EMAILJS_PUBLIC_KEY = "VnHzFhtOcToIg0bHL";
+    const EMAILJS_SERVICE_ID = "service_5s2hfti";
+    const EMAILJS_TEMPLATE_ID = "template_cka05c5";
+    const EMAILJS_REQUEST_TEMPLATE_ID = "template_pnqpqhz";
+
+    const MANUAL_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCH676WTJQ44Sz1dNQbZvrK9mtFWGt3L5U",
+      authDomain: "book-and-chai.firebaseapp.com",
+      projectId: "book-and-chai",
+      storageBucket: "book-and-chai.firebasestorage.app",
+      messagingSenderId: "691426872707",
+      appId: "1:691426872707:web:19f29b80c17516b99d7ab6",
+      measurementId: "G-RNMR2RCGS3"
+    };
+
+    if (window.emailjs && EMAILJS_PUBLIC_KEY) {
+      window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+    }
+
+    let currentLang = localStorage.getItem(STORAGE_LANG_KEY) || "en";
+    let activeTierFilter = "all";
+    let lastIssuedMemberId = "";
+
+    const appId = typeof __app_id !== "undefined" ? __app_id : "book-and-chai-japan";
+    const hasEnvConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+    const hasManualConfig = Boolean(MANUAL_FIREBASE_CONFIG.apiKey && MANUAL_FIREBASE_CONFIG.projectId);
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    if (hasEnvConfig || hasManualConfig) {
+      try {
+        const firebaseConfig = hasEnvConfig ? JSON.parse(__firebase_config) : MANUAL_FIREBASE_CONFIG;
+        const app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+      } catch (err) {
+        console.error("Cloud config init error:", err);
+      }
+    }
+
+    let books = [];
+    let memberCountHint = 0;
+
+    async function initCloudSync() {
+      if (!db || !auth) return;
+
+      try {
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          const cred = await signInWithCustomToken(auth, __initial_auth_token);
+          currentUser = cred.user;
+        } else {
+          const cred = await signInAnonymously(auth);
+          currentUser = cred.user;
+        }
+      } catch (err) {
+        console.error("Auth error:", err);
+        return;
+      }
+
+      if (!currentUser) return;
+
+      const booksCol = collection(db, "artifacts", appId, "public", "data", "books");
+
+      onSnapshot(
+        booksCol,
+        (snapshot) => {
+          const liveBooks = [];
+          snapshot.forEach((docSnap) => {
+            liveBooks.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          liveBooks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          books = liveBooks;
+          renderBooks();
+        },
+        (err) => {
+          console.error("Books listener error:", err);
+        }
+      );
+    }
+
+    const I18N = {
+      en: {
+        nav_menu: "Menu",
+        nav_two_tier: "Two-Tier Shelf",
+        nav_bookshelf: "Bookshelf",
+        nav_book_care: "Book Care",
+        nav_mail: "Mail & Handoff",
+        nav_contact: "Contact",
+        nav_invite: "Join Circle →",
+        hero_badge: "Closed-Circle Library · Across Japan",
+        hero_title: "An English reading circle across Japan.",
+        hero_subtitle: "English books in Japan are precious and often carried across oceans. We are a small, vouched circle of open-minded readers.",
+        hero_cta_browse: "Browse the Shelf",
+        hero_cta_add: "Add Book",
+        hero_cta_join: "Join Circle",
+        tier_eyebrow: "How Sharing Works",
+        tier_title: "The Two-Tier Shelf",
+        tier_intro: "Owners choose one of two stamps when listing so casual paperbacks circulate freely while cherished editions return home intact.",
+        tier_pass_badge: "Pass Along",
+        tier_pass_heading: "Keep or re-list freely",
+        tier_pass_desc: "A permanent handoff for finished paperbacks. No return deadline—keep it on your shelf or pass it along to the next reader in Japan.",
+        tier_lend_badge: "Lend · 30 Days",
+        tier_lend_heading: "Return in original condition",
+        tier_lend_desc: "A 30-day loan for hardcovers, tech books, and personal favorites. Strict bookmarks-only care; renewable if nobody is waiting.",
+        shelf_eyebrow: "Live Catalog",
+        shelf_title: "Community Bookshelf",
+        shelf_add_btn: "+ Add Book",
+        filter_all: "All",
+        filter_pass: "Pass Along",
+        filter_lend: "Lend · 30d",
+        search_placeholder: "Search title, author, city...",
+        status_all: "All Status",
+        status_available: "Available",
+        status_requested: "Requested",
+        status_borrowed: "Borrowed",
+        empty_title: "No books on the shelf yet — click + Add Book to share the first one.",
+        empty_reset: "Reset filters",
+        pledge_eyebrow: "Book Care & Etiquette",
+        pledge_title: "The Book Lovers’ Pledge",
+        pledge_1_title: "1. Bookmarks Only",
+        pledge_1_desc: "Never fold page corners or crack spines flat. Use a bookmark for every session.",
+        pledge_2_title: "2. Dry & Chai-Safe",
+        pledge_2_desc: "Carry and mail books in a protective sleeve, and keep drinks safely aside while reading.",
+        pledge_3_title: "3. 30-Day Return Check-In",
+        pledge_3_desc: "Return Lend books within 30 days, or check in early with the owner if you need extra time.",
+        pledge_4_title: "4. Quick Handoff Photo",
+        pledge_4_desc: "Share a cover snapshot at handoff so condition stays clear and effortless for everyone.",
+        mail_summary_eyebrow: "Postage Paid by Receiver",
+        mail_summary_title: "Mail & Handoff Across Japan",
+        mail_summary_desc: "Free same-city station handoffs, or nationwide flat-rate Japan Post envelopes (Click Post ¥185, Smart Letter ¥210, Letter Pack Light ¥430).",
+        mail_summary_btn: "View Postage & Mail Guide ↗",
+        footer_tagline: "An invite-only English reading circle across Japan—rooted in the Indian expat community and warm to all open-minded book lovers—sharing books via local station handoffs or flat-rate Japan Post mail.",
+        footer_contact_heading: "Contact",
+        footer_contact_link: "Contact Us",
+        footer_copy: "© Book & Chai — Reading Circle Across Japan",
+        footer_note: "Invite-only community · Handle every page with care.",
+        status_available_label: "Available",
+        status_requested_label: "Requested · Pending Handoff",
+        status_borrowed_label: "Borrowed",
+        action_request: "Request →",
+        action_waitlist: "Waitlist →",
+        action_confirm: "Confirm Status",
+        req_eyebrow_request: "Request Book",
+        req_eyebrow_waitlist: "Join Waitlist",
+        req_label_name: "Your Name *",
+        req_ph_name: "Your full name",
+        req_label_contact: "Email or Instagram Handle *",
+        req_ph_contact: "you@example.com or @handle",
+        req_label_handoff: "Handoff Preference *",
+        req_opt_station: "Local Station Handoff (Free)",
+        req_opt_clickpost: "Japan Post Mail: Click Post (¥185 · Receiver Pays)",
+        req_opt_smartletter: "Japan Post Mail: Smart Letter (¥210 · Receiver Pays)",
+        req_opt_letterpack: "Japan Post Mail: Letter Pack Light (¥430 · Receiver Pays)",
+        req_postal_note: "Flat-rate Japan Post envelopes are sender-prepaid—receiver reimburses postage via PayPay or sends a Click Post PDF label.",
+        req_label_station: "City / Nearest Station *",
+        req_ph_station: "e.g., Yokohama Station, Shibuya, Umeda",
+        req_pledge_check: "I agree to the Book Lovers’ Pledge (bookmarks only, dry & chai-safe, and timely return/handoff).",
+        req_btn_request: "Submit Book Request",
+        req_btn_waitlist: "Join Waitlist",
+        req_sent_badge: "Request Logged · Check Your Inbox",
+        req_sent_hint: "We’ve sent a copy of your request details to your email—please check your inbox (and spam folder just in case) and communicate further to arrange the handover of the book.",
+        req_btn_done: "Done",
+        add_eyebrow: "Share With Circle",
+        add_title: "Add a Book to the Shelf",
+        add_label_id: "Member Invite ID *",
+        add_get_id_link: "Need an ID? Join Circle →",
+        add_ph_id: "BC-XXXX-000",
+        add_label_title: "Book Title *",
+        add_ph_title: "Enter book title",
+        add_label_author: "Author *",
+        add_ph_author: "Enter author name",
+        add_label_tier: "Shelf Tier *",
+        add_opt_pass: "Pass Along",
+        add_opt_lend: "Lend · 30 Days",
+        add_label_city: "Your City / Hub *",
+        add_ph_city: "e.g., Yokohama / Nationwide",
+        add_label_owner: "Your Name *",
+        add_ph_owner: "Your display name",
+        add_label_email: "Your Email ID *",
+        add_ph_email: "you@example.com",
+        add_label_note: "Short Note & Condition",
+        add_ph_note: "e.g., Paperback, clean copy — happy to ship nationwide.",
+        add_btn_submit: "Publish to Bookshelf",
+        add_err_invalid_id: "Please enter a valid Member Invite ID (or click Join Circle → to get one first).",
+        inv_eyebrow: "Closed-Circle Entry",
+        inv_title: "Join the Circle",
+        inv_subtitle: "Receive your Member Invite ID immediately so you can list and borrow books across Japan.",
+        inv_issued_label: "Your Member Invite ID",
+        inv_btn_copy: "Copy ID",
+        inv_issued_note: "We’ve sent a copy of your Member Invite ID to your email—please check your inbox (and spam folder just in case).",
+        inv_btn_add_now: "List Your First Book Now →",
+        inv_label_name: "Full Name *",
+        inv_ph_name: "Your full name",
+        inv_label_email: "Email ID *",
+        inv_ph_email: "you@example.com",
+        inv_label_phone: "Phone Number *",
+        inv_ph_phone: "090-0000-0000",
+        inv_label_city: "City / Prefecture in Japan *",
+        inv_ph_city: "e.g., Yokohama, Tokyo, Osaka, Fukuoka...",
+        inv_label_vouch: "Vouched By or Short Intro *",
+        inv_ph_vouch: "Friend who referred you, or a short note about what you enjoy reading",
+        inv_label_book: "1–2 English Books You’d Love to Share (Optional)",
+        inv_ph_book: "List 1–2 English book titles you can share",
+        inv_btn_submit: "Generate Member ID & Join",
+        conf_eyebrow: "Owner & Borrower Verification",
+        conf_title: "Confirm Book Status",
+        conf_action_label: "Status Update *",
+        conf_opt_borrowed: "Confirm Handoff / Mark as Borrowed",
+        conf_opt_available: "Mark as Available Again (Returned / Ready to Pass Along)",
+        conf_email_label: "Email ID Used When Listing Book *",
+        conf_email_ph: "you@example.com",
+        conf_id_label: "Member Invite ID *",
+        conf_id_ph: "BC-XXXX-000",
+        conf_rec_label: "Recipient / Borrower Email (Optional)",
+        conf_rec_ph: "borrower@example.com",
+        conf_rec_hint: "For Pass Along books, adding the recipient’s email allows them to mark the book Available again after reading.",
+        conf_btn_submit: "Verify & Update Status",
+        conf_err_mismatch: "Email ID and Member Invite ID do not match this book’s record.",
+        mail_eyebrow: "Postage Paid by Receiver",
+        mail_title: "Mail & Handoff Across Japan",
+        mail_intro: "Same-city station handoffs are free. For readers in other cities, flat-rate domestic mail envelopes drop straight into any red street postbox (no counter wait) and are always paid by the receiver (borrower):",
+        mail_cp_desc: "Up to 3 cm thick / 1 kg · Tracked · Print label at home or konbini",
+        mail_sl_desc: "A5 size, up to 2 cm thick / 1 kg · Pre-paid envelope (no printer needed)",
+        mail_lp_desc: "A4 size, up to 3 cm thick / 4 kg · Tracked · Thick hardcovers or 2 books",
+        mail_official: "Official Info ↗",
+        mail_how_title: "How receiver-paid postage works:",
+        mail_how_intro: "Click Post, Smart Letter, and Letter Pack Light are sender-prepaid (domestic flat-rate mail does not offer Atobarai or Chakubarai cash-on-delivery). Receivers cover postage in either of two ways:",
+        mail_paypay_label: "PayPay / Bank Reimbursement:",
+        mail_paypay_desc: "Sender pays ¥185–¥430 upfront and shares a photo of the label; receiver sends the exact amount via PayPay or bank transfer.",
+        mail_pdf_label: "Receiver Sends the Click Post PDF:",
+        mail_pdf_desc: "Receiver pays ¥185 directly on clickpost.jp with both addresses and sends the PDF label to the sender to print and attach.",
+        contact_eyebrow: "Get in Touch",
+        contact_title: "Contact Book & Chai",
+        contact_subtitle: "Have a question about book sharing, postage, or joining the circle? Send us a note directly.",
+        contact_name_label: "Your Name *",
+        contact_name_ph: "Your full name",
+        contact_email_label: "Your Email *",
+        contact_email_ph: "you@example.com",
+        contact_topic_label: "Topic",
+        contact_topic_general: "General Question",
+        contact_topic_handoff: "Book Handoff or Postage Help",
+        contact_topic_collab: "Local Reading Meetup / Collaboration",
+        contact_topic_other: "Other",
+        contact_msg_label: "Message *",
+        contact_msg_ph: "How can we help?",
+        contact_btn_submit: "Send Message"
+      },
+      ja: {
+        nav_menu: "メニュー",
+        nav_two_tier: "2つの棚の仕組み",
+        nav_bookshelf: "本棚を見る",
+        nav_book_care: "本の扱い方",
+        nav_mail: "郵送・手渡し",
+        nav_contact: "お問い合わせ",
+        nav_invite: "サークル参加 →",
+        hero_badge: "招待制サークル · 日本全国対応",
+        hero_title: "日本全国の英語読書サークル",
+        hero_subtitle: "海を越えて日本へ運ばれた英語の本は、とても貴重な存在です。私たちは、紹介でつながる小さなオープンマインドな読書サークルです。",
+        hero_cta_browse: "本棚を見る",
+        hero_cta_add: "本を登録する",
+        hero_cta_join: "サークル参加",
+        tier_eyebrow: "シェアの仕組み",
+        tier_title: "2つの棚のスタイル",
+        tier_intro: "出品時に2つのスタンプから選べるため、気軽に読めるペーパーバックは自由に循環し、大切な愛蔵版はきれいなまま持ち主へ戻ります。",
+        tier_pass_badge: "Pass Along",
+        tier_pass_heading: "手元に残すか、自由に再出品",
+        tier_pass_desc: "読み終えたペーパーバックを次の読者へつなぐ永久譲渡です。返却期限はなく、本棚に残すことも、日本全国の次の読者へ回すこともできます。",
+        tier_lend_badge: "Lend · 30 Days",
+        tier_lend_heading: "受け取った時の状態で返却",
+        tier_lend_desc: "ハードカバーや技術書、お気に入りの一冊のための30日間貸出です。しおり使用必須（折り目禁止）で、次の予約がなければ延長も可能です。",
+        shelf_eyebrow: "シェア中の蔵書",
+        shelf_title: "コミュニティ本棚",
+        shelf_add_btn: "+ 本を登録する",
+        filter_all: "すべて",
+        filter_pass: "Pass Along",
+        filter_lend: "Lend · 30日",
+        search_placeholder: "書名・著者・持ち主・都市で検索...",
+        status_all: "すべての状態",
+        status_available: "貸出可能",
+        status_requested: "リクエスト中 · 調整中",
+        status_borrowed: "貸出中",
+        empty_title: "本棚にはまだ本がありません。「+ 本を登録する」から最初の1冊をシェアしましょう。",
+        empty_reset: "フィルターをリセット",
+        pledge_eyebrow: "本のケアとエチケット",
+        pledge_title: "本を愛する人の約束",
+        pledge_1_title: "1. しおりを使う",
+        pledge_1_desc: "ページの角を折ったり（ドッグイヤー）、背表紙を強く開いたりしないでください。",
+        pledge_2_title: "2. 水濡れ・チャイ厳禁",
+        pledge_2_desc: "持ち運びや郵送時は防水スリーブに入れ、飲み物から離して大切に扱います。",
+        pledge_3_title: "3. 30日以内の返却連絡",
+        pledge_3_desc: "Lend（貸出）の本は30日以内に返却するか、事前に持ち主へ延長を相談します。",
+        pledge_4_title: "4. 手渡し時の確認",
+        pledge_4_desc: "受け渡し時に表紙の状態を確認し、次に読む人へ気持ちよくつなぎます。",
+        mail_summary_eyebrow: "送料は受取人（借り手）負担",
+        mail_summary_title: "日本全国の郵送・手渡しガイド",
+        mail_summary_desc: "同じ街なら駅で無料手渡し、遠方の場合はクリックポスト（¥185）・スマートレター（¥210）・レターパックライト（¥430）で全国発送できます。",
+        mail_summary_btn: "料金と支払い方法を見る ↗",
+        footer_tagline: "在日インド人コミュニティをルーツに、すべての本好きに開かれた日本全国の招待制英語読書サークル。駅での手渡しや全国一律メール便で本をつなぎます。",
+        footer_contact_heading: "お問い合わせ",
+        footer_contact_link: "お問い合わせフォーム",
+        footer_copy: "© Book & Chai — 日本全国の読書サークル",
+        footer_note: "紹介制コミュニティ · 一冊ずつ大切に。",
+        status_available_label: "貸出可能",
+        status_requested_label: "リクエスト中 · 受け渡し調整中",
+        status_borrowed_label: "貸出中",
+        action_request: "リクエスト →",
+        action_waitlist: "順番待ち →",
+        action_confirm: "ステータス確認",
+        req_eyebrow_request: "本をリクエスト",
+        req_eyebrow_waitlist: "順番待ちに登録",
+        req_label_name: "お名前 *",
+        req_ph_name: "お名前を入力",
+        req_label_contact: "メールアドレス または Instagram *",
+        req_ph_contact: "you@example.com または @handle",
+        req_label_handoff: "受け取り方法 *",
+        req_opt_station: "最寄り駅での手渡し（無料）",
+        req_opt_clickpost: "日本郵便：クリックポスト（¥185 · 受取人払い）",
+        req_opt_smartletter: "日本郵便：スマートレター（¥210 · 受取人払い）",
+        req_opt_letterpack: "日本郵便：レターパックライト（¥430 · 受取人払い）",
+        req_postal_note: "日本郵便の定額サービスは発払いのため、受取人（借り手）がPayPay等で送料を精算するか、クリックポストのPDFラベルを送信します。",
+        req_label_station: "希望の都市・最寄り駅 *",
+        req_ph_station: "例：横浜駅、渋谷駅、梅田駅",
+        req_pledge_check: "本を愛する人の約束（しおり使用・水濡れ厳禁・返却ルール）に同意します。",
+        req_btn_request: "リクエストを送信",
+        req_btn_waitlist: "順番待ちに登録",
+        req_sent_badge: "リクエスト受付完了 · 受信トレイを確認",
+        req_sent_hint: "ご登録のメールアドレス宛にリクエスト内容をお送りしました。受信トレイ（念のため迷惑メールフォルダも）をご確認のうえ、今後のやり取りで本の受け渡しを進めてください。",
+        req_btn_done: "閉じる",
+        add_eyebrow: "本棚に追加",
+        add_title: "本をシェアする",
+        add_label_id: "メンバー招待ID *",
+        add_get_id_link: "IDをお持ちでない方はこちら →",
+        add_ph_id: "BC-XXXX-000",
+        add_label_title: "本のタイトル *",
+        add_ph_title: "本のタイトルを入力",
+        add_label_author: "著者名 *",
+        add_ph_author: "著者名を入力",
+        add_label_tier: "シェア方法 *",
+        add_opt_pass: "Pass Along（譲り渡し）",
+        add_opt_lend: "Lend（30日間貸出）",
+        add_label_city: "お住まいの都市・駅 *",
+        add_ph_city: "例：横浜 / 関東",
+        add_label_owner: "お名前 *",
+        add_ph_owner: "表示名を入力",
+        add_label_email: "あなたのメールアドレス（受け渡し・状態確認用）*",
+        add_ph_email: "you@example.com",
+        add_label_note: "本の状態・メモ",
+        add_ph_note: "例：ハードカバー・状態良好。全国郵送対応可能です。",
+        add_btn_submit: "本棚に公開する",
+        add_err_invalid_id: "有効なメンバー招待IDを入力してください（未登録の場合は「サークル参加」から発行できます）。",
+        inv_eyebrow: "招待制サークル参加",
+        inv_title: "サークルに参加する",
+        inv_subtitle: "登録後すぐにメンバー招待IDが発行され、日本全国で本の登録・リクエストが可能になります。",
+        inv_issued_label: "あなたのメンバー招待ID",
+        inv_btn_copy: "IDをコピー",
+        inv_issued_note: "ご登録のメールアドレス宛にメンバー招待IDをお送りしました。受信トレイ（念のため迷惑メールフォルダも）をご確認ください。",
+        inv_btn_add_now: "今すぐ本を登録する →",
+        inv_label_name: "お名前 *",
+        inv_ph_name: "お名前を入力",
+        inv_label_email: "メールアドレス *",
+        inv_ph_email: "you@example.com",
+        inv_label_phone: "電話番号 *",
+        inv_ph_phone: "090-0000-0000",
+        inv_label_city: "お住まいの都市・都道府県 *",
+        inv_ph_city: "例：神奈川県横浜市、東京都、大阪府...",
+        inv_label_vouch: "紹介者 または 自己紹介 *",
+        inv_ph_vouch: "紹介してくれたメンバー名、または好きな本のジャンルなど",
+        inv_label_book: "シェアしたい英語本（1〜2冊・任意）",
+        inv_ph_book: "シェアしたい英語本のタイトルを入力",
+        inv_btn_submit: "メンバーIDを発行して参加",
+        conf_eyebrow: "持ち主・受取人確認",
+        conf_title: "本のステータスを更新",
+        conf_action_label: "更新内容 *",
+        conf_opt_borrowed: "受け渡し完了 / 貸出中（Borrowed）にする",
+        conf_opt_available: "返却完了・再シェア可能（Available）にする",
+        conf_email_label: "登録時のメールアドレス *",
+        conf_email_ph: "you@example.com",
+        conf_id_label: "メンバー招待ID *",
+        conf_id_ph: "BC-XXXX-000",
+        conf_rec_label: "受取人（借り手）のメールアドレス（任意）",
+        conf_rec_ph: "borrower@example.com",
+        conf_rec_hint: "Pass Alongの本の場合、受取人のメールを登録すると、読了後に受取人自身で「貸出可能」へ戻せます。",
+        conf_btn_submit: "認証してステータスを更新",
+        conf_err_mismatch: "メールアドレスまたはメンバー招待IDが登録情報と一致しません。",
+        mail_eyebrow: "送料は受取人払い",
+        mail_title: "日本全国の郵送・手渡しガイド",
+        mail_intro: "同じ街なら駅の改札で無料手渡し、遠方の場合は郵便ポストへ投函できる全国一律郵便（受取人払い）を利用します：",
+        mail_cp_desc: "厚さ3cm・1kgまで · 追跡あり · 自宅やコンビニでラベル印刷",
+        mail_sl_desc: "A5サイズ・厚さ2cm・1kgまで · 専用封筒（プリンター不要）",
+        mail_lp_desc: "A4サイズ・厚さ3cm・4kgまで · 追跡あり · 厚めの本や2冊まとめ送りに最適",
+        mail_official: "公式サイト ↗",
+        mail_how_title: "受取人払い（送料精算）の方法：",
+        mail_how_intro: "クリックポスト・スマートレター・レターパックライトは発払い専用（着払い不可）のため、以下のどちらかで受取人が送料を負担します：",
+        mail_paypay_label: "PayPay・銀行振込での精算：",
+        mail_paypay_desc: "送り主が¥185〜¥430を立て替えて発送写真を共有し、受取人がPayPay等で同額を送金します。",
+        mail_pdf_label: "受取人がクリックポストPDFを作成：",
+        mail_pdf_desc: "受取人が clickpost.jp で¥185を決済してPDFラベルを作成し、送り主へ送って印刷・貼付してもらいます。",
+        contact_eyebrow: "お問い合わせ",
+        contact_title: "Book & Chai へのお問い合わせ",
+        contact_subtitle: "本のシェア方法や郵送、サークル参加についてのご質問はこちらからお気軽にどうぞ。",
+        contact_name_label: "お名前 *",
+        contact_name_ph: "お名前を入力",
+        contact_email_label: "メールアドレス *",
+        contact_email_ph: "you@example.com",
+        contact_topic_label: "お問い合わせ項目",
+        contact_topic_general: "一般的なご質問",
+        contact_topic_handoff: "本の受け渡し・郵送について",
+        contact_topic_collab: "読書会・コラボレーションについて",
+        contact_topic_other: "その他",
+        contact_msg_label: "メッセージ *",
+        contact_msg_ph: "お問い合わせ内容をご記入ください",
+        contact_btn_submit: "メッセージを送信"
+      }
+    };
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.en[key] || key;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "ja" ? "ja" : "en";
+      localStorage.setItem(STORAGE_LANG_KEY, currentLang);
+      document.documentElement.lang = currentLang;
+
+      const btnEn = document.getElementById("lang-btn-en");
+      const btnJa = document.getElementById("lang-btn-ja");
+      if (btnEn && btnJa) {
+        if (currentLang === "en") {
+          btnEn.className = "px-2.5 py-1 text-[11px] font-medium bg-ink text-cream transition-colors cursor-pointer";
+          btnJa.className = "px-2.5 py-1 text-[11px] font-medium text-sepia hover:text-ink transition-colors cursor-pointer";
+        } else {
+          btnJa.className = "px-2.5 py-1 text-[11px] font-medium bg-ink text-cream transition-colors cursor-pointer";
+          btnEn.className = "px-2.5 py-1 text-[11px] font-medium text-sepia hover:text-ink transition-colors cursor-pointer";
+        }
+      }
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key && I18N[currentLang][key]) {
+          el.textContent = I18N[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-html]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-html");
+        if (key && I18N[currentLang][key]) {
+          el.innerHTML = I18N[currentLang][key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key && I18N[currentLang][key]) {
+          el.setAttribute("placeholder", I18N[currentLang][key]);
+        }
+      });
+
+      renderBooks();
+    }
+
+    function toggleNavMenu() {
+      const drawer = document.getElementById("nav-menu-drawer");
+      if (!drawer) return;
+      drawer.classList.toggle("hidden");
+    }
+
+    function closeNavMenu() {
+      const drawer = document.getElementById("nav-menu-drawer");
+      if (!drawer) return;
+      drawer.classList.add("hidden");
+    }
+
+    function openModal(id) {
+      closeNavMenu();
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      if (!modal) return;
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function switchToInviteModal() {
+      closeModal("add-book-modal");
+      openModal("invite-modal");
+    }
+
+    function setTierFilter(tier) {
+      activeTierFilter = tier;
+      document.querySelectorAll(".tier-btn").forEach((btn) => {
+        if (btn.dataset.tier === tier) {
+          btn.className = "tier-btn px-3 py-1.5 rounded-sm text-xs font-medium bg-ink text-cream transition-colors cursor-pointer";
+        } else {
+          btn.className = "tier-btn px-3 py-1.5 rounded-sm text-xs font-medium border border-hairline text-sepia hover:text-ink transition-colors cursor-pointer";
+        }
+      });
+      renderBooks();
+    }
+
+    function resetFilters() {
+      setTierFilter("all");
+      const searchEl = document.getElementById("search-input");
+      const statusEl = document.getElementById("status-filter");
+      if (searchEl) searchEl.value = "";
+      if (statusEl) statusEl.value = "all";
+      renderBooks();
+    }
+
+    function renderBooks() {
+      const listEl = document.getElementById("books-list");
+      const emptyEl = document.getElementById("empty-state");
+      if (!listEl || !emptyEl) return;
+
+      const searchQuery = (document.getElementById("search-input")?.value || "").trim().toLowerCase();
+      const statusFilter = document.getElementById("status-filter")?.value || "all";
+
+      const filtered = books.filter((book) => {
+        const matchesTier = activeTierFilter === "all" || book.tier === activeTierFilter;
+        const matchesStatus = statusFilter === "all" || book.status === statusFilter;
+        const matchesSearch =
+          !searchQuery ||
+          (book.title || "").toLowerCase().includes(searchQuery) ||
+          (book.author || "").toLowerCase().includes(searchQuery) ||
+          (book.owner || "").toLowerCase().includes(searchQuery) ||
+          (book.city || "").toLowerCase().includes(searchQuery);
+        return matchesTier && matchesStatus && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+
+      listEl.innerHTML = filtered
+        .map((book) => {
+          const isPassAlong = book.tier === "pass-along";
+          const isAvailable = book.status === "Available";
+          const isRequested = book.status === "Requested";
+
+          const stampHtml = isPassAlong
+            ? `<span class="stamp-pass text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-xs">Pass Along</span>`
+            : `<span class="stamp-lend text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-xs">Lend · 30d</span>`;
+
+          const statusColor = isAvailable
+            ? "text-forest"
+            : isRequested
+            ? "text-terracotta"
+            : "text-sepia";
+
+          const statusText = isAvailable
+            ? t("status_available_label")
+            : isRequested
+            ? t("status_requested_label")
+            : t("status_borrowed_label");
+
+          const primaryAction = isAvailable
+            ? `<button onclick="openRequestModal('${book.id}')" class="text-xs font-medium text-ink underline underline-offset-4 hover:text-terracotta transition-colors cursor-pointer">${t("action_request")}</button>`
+            : `<button onclick="openRequestModal('${book.id}')" class="text-xs font-medium text-sepia underline underline-offset-4 hover:text-ink transition-colors cursor-pointer">${t("action_waitlist")}</button>`;
+
+          const coverClass = book.coverBg || (isPassAlong
+            ? "bg-gradient-to-br from-[#233934] via-[#2F5241] to-[#16241F]"
+            : "bg-gradient-to-br from-[#8C3F27] via-[#B55D3D] to-[#4A2013]");
+
+          return `
+            <article class="py-5 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div class="flex items-start gap-4 min-w-0 flex-1">
+                <div class="w-14 h-20 sm:w-16 sm:h-24 shrink-0 rounded-r-sm rounded-l-xs ${coverClass} book-cover-mini p-2 flex flex-col justify-between text-cream select-none mt-0.5">
+                  <span class="text-[7px] uppercase tracking-wider opacity-75 line-clamp-1">${book.genre || "Circle"}</span>
+                  <span class="font-editorial text-[10px] sm:text-[11px] font-medium leading-tight line-clamp-3">${book.title}</span>
+                </div>
+
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-2.5 mb-1.5">
+                    ${stampHtml}
+                    <span class="text-[11px] font-medium ${statusColor}">${statusText}</span>
+                    <span class="text-[11px] text-sepia">· ${book.city}</span>
+                  </div>
+
+                  <h3 class="font-editorial text-xl text-ink leading-snug">
+                    ${book.title}
+                  </h3>
+                  <p class="text-xs text-sepia mt-0.5">
+                    by ${book.author} · Shared by <span class="text-ink">${book.owner}</span>
+                  </p>
+                  <p class="text-xs text-sepia/90 mt-2 leading-relaxed">
+                    “${book.note}”
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex sm:flex-col items-center sm:items-end justify-between sm:justify-start gap-3 shrink-0 pt-1">
+                ${primaryAction}
+                <button onclick="openConfirmStatusModal('${book.id}')" class="text-[11px] text-sepia hover:text-ink transition-colors cursor-pointer">
+                  ${t("action_confirm")}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    function openRequestModal(bookId) {
+      const book = books.find((b) => String(b.id) === String(bookId));
+      if (!book) return;
+
+      const reqForm = document.getElementById("req-form");
+      const reqSentBox = document.getElementById("req-sent-box");
+      if (reqForm) reqForm.classList.remove("hidden");
+      if (reqSentBox) reqSentBox.classList.add("hidden");
+
+      document.getElementById("req-book-id").value = String(book.id);
+      document.getElementById("req-modal-title").textContent = book.title;
+      document.getElementById("req-modal-meta").textContent = `by ${book.author} · Shared by ${book.owner} (${book.city})`;
+
+      const isAvailable = book.status === "Available";
+      const eyebrowEl = document.getElementById("req-modal-eyebrow");
+      const btnTextEl = document.getElementById("req-submit-btn-text");
+      if (eyebrowEl) {
+        eyebrowEl.textContent = isAvailable ? t("req_eyebrow_request") : t("req_eyebrow_waitlist");
+      }
+      if (btnTextEl) {
+        btnTextEl.textContent = isAvailable ? t("req_btn_request") : t("req_btn_waitlist");
+      }
+
+      const handoffEl = document.getElementById("req-handoff");
+      if (handoffEl) {
+        handoffEl.value =
+          book.city === "Nationwide Mail"
+            ? "Japan Post Mail (Click Post ¥185 - Receiver Pays)"
+            : "Local Station Handoff (Free)";
+      }
+      toggleRequestPostalNote();
+      openModal("request-modal");
+    }
+
+    function toggleRequestPostalNote() {
+      const handoffEl = document.getElementById("req-handoff");
+      const postalNoteEl = document.getElementById("req-postal-note");
+      const stationInputEl = document.getElementById("req-station");
+      if (!handoffEl || !stationInputEl) return;
+
+      const isJapanPost = handoffEl.value.includes("Japan Post Mail");
+      if (postalNoteEl) {
+        postalNoteEl.classList.toggle("hidden", !isJapanPost);
+      }
+
+      if (isJapanPost) {
+        stationInputEl.value = "";
+        stationInputEl.disabled = true;
+        stationInputEl.required = false;
+        stationInputEl.classList.add("opacity-50", "bg-stone-100", "cursor-not-allowed");
+      } else {
+        stationInputEl.disabled = false;
+        stationInputEl.required = true;
+        stationInputEl.classList.remove("opacity-50", "bg-stone-100", "cursor-not-allowed");
+      }
+    }
+
+    async function submitBookRequest(event) {
+      event.preventDefault();
+      const bookId = String(document.getElementById("req-book-id").value);
+      const memberName = document.getElementById("req-member-name").value.trim();
+      const contact = document.getElementById("req-contact").value.trim();
+      const handoff = document.getElementById("req-handoff").value;
+      const station = document.getElementById("req-station").value.trim() || "Japan Post Mail";
+
+      const book = books.find((b) => String(b.id) === bookId);
+      if (!book) return;
+
+      const ownerEmail = (book.ownerEmail || CIRCLE_EMAIL).trim();
+      const wasAvailable = book.status === "Available";
+      const nowTs = Date.now();
+
+      if (wasAvailable) {
+        book.status = "Requested";
+        renderBooks();
+
+        if (db && currentUser) {
+          try {
+            const bookRef = doc(db, "artifacts", appId, "public", "data", "books", String(book.id));
+            await updateDoc(bookRef, { status: "Requested" });
+          } catch (err) {
+            console.error("Cloud status update error:", err);
+          }
+        }
+      }
+
+      // Send automatic email directly to the book owner & requester via EmailJS
+      let directEmailSent = false;
+      let emailErrorReason = "";
+      const requestTemplateId = EMAILJS_REQUEST_TEMPLATE_ID || EMAILJS_TEMPLATE_ID;
+      if (window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && requestTemplateId && ownerEmail) {
+        try {
+          await window.emailjs.send(
+            EMAILJS_SERVICE_ID,
+            requestTemplateId,
+            {
+              to_name: book.owner,
+              to_email: ownerEmail,
+              email_intro: `${memberName} just requested your book "${book.title}" on Book & Chai!`,
+              book_title: book.title,
+              owner_name: book.owner,
+              owner_email: ownerEmail,
+              requester_name: memberName,
+              requester_contact: contact,
+              handoff_method: handoff,
+              station_or_city: station,
+              reply_to: contact.includes("@") && !contact.startsWith("@") ? contact : CIRCLE_EMAIL
+            },
+            { publicKey: EMAILJS_PUBLIC_KEY }
+          );
+          directEmailSent = true;
+        } catch (err) {
+          console.error("EmailJS direct owner send error:", err);
+          emailErrorReason = err?.text || err?.message || "EmailJS delivery blocked";
+        }
+
+        if (contact.includes("@") && !contact.startsWith("@") && contact.toLowerCase() !== ownerEmail.toLowerCase()) {
+          try {
+            await window.emailjs.send(
+              EMAILJS_SERVICE_ID,
+              requestTemplateId,
+              {
+                to_name: memberName,
+                to_email: contact.trim(),
+                email_intro: `Your request for "${book.title}" has been sent to ${book.owner}. Here are your handoff details:`,
+                book_title: book.title,
+                owner_name: book.owner,
+                owner_email: ownerEmail,
+                requester_name: memberName,
+                requester_contact: contact,
+                handoff_method: handoff,
+                station_or_city: station,
+                reply_to: ownerEmail
+              },
+              { publicKey: EMAILJS_PUBLIC_KEY }
+            );
+          } catch (err) {
+            console.error("EmailJS requester confirmation error:", err);
+          }
+        }
+      }
+
+      // Log record via Formspree
+      let formspreeLogged = false;
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `[Book & Chai] ${wasAvailable ? "Book Request" : "Waitlist"}: ${book.title} → Owner: ${book.owner}`,
+            type: wasAvailable ? "Book Request" : "Waitlist",
+            bookTitle: book.title,
+            bookAuthor: book.author,
+            owner: book.owner,
+            ownerEmail,
+            requesterName: memberName,
+            requesterContact: contact,
+            handoffMethod: handoff,
+            stationOrCity: station
+          })
+        });
+        formspreeLogged = res.ok;
+      } catch (err) {
+        console.error("Formspree request log error:", err);
+      }
+
+      // Log request/waitlist entry + email delivery status to Firestore for admin view
+      if (db && currentUser) {
+        try {
+          const reqId = `${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+          const reqRef = doc(db, "artifacts", appId, "public", "data", "requests", reqId);
+          await setDoc(reqRef, {
+            bookId: String(book.id),
+            bookTitle: book.title,
+            tier: book.tier || "lend",
+            owner: book.owner || "",
+            ownerEmail,
+            requesterName: memberName,
+            requesterContact: contact,
+            handoff,
+            station,
+            type: wasAvailable ? "Request" : "Waitlist",
+            requestEmailSent: directEmailSent,
+            requestEmailError: emailErrorReason,
+            formspreeLogged,
+            createdAt: nowTs
+          });
+        } catch (err) {
+          console.error("Cloud request log error:", err);
+        }
+      }
+
+      const reqForm = document.getElementById("req-form");
+      const reqSentBox = document.getElementById("req-sent-box");
+      const reqSentStatus = document.getElementById("req-sent-status");
+
+      if (reqForm) {
+        reqForm.reset();
+        toggleRequestPostalNote();
+        reqForm.classList.add("hidden");
+      }
+
+      if (reqSentStatus) {
+        if (directEmailSent) {
+          reqSentStatus.className = "text-xs text-forest font-medium mt-1.5 leading-relaxed";
+          reqSentStatus.textContent =
+            currentLang === "ja"
+              ? `✓ 「${book.title}」のリクエストメールを送信しました。`
+              : `✓ Email sent for "${book.title}".`;
+        } else if (emailErrorReason) {
+          reqSentStatus.className = "text-xs text-terracotta font-medium mt-1.5 leading-relaxed";
+          reqSentStatus.textContent = `Note: Auto-email could not be delivered (${emailErrorReason}). Your request is logged.`;
+        } else {
+          reqSentStatus.className = "text-xs text-ink mt-1.5 leading-relaxed";
+          reqSentStatus.textContent =
+            currentLang === "ja"
+              ? `✓ 「${book.title}」のリクエストを受け付けました。`
+              : `✓ Request submitted for "${book.title}".`;
+        }
+      }
+
+      if (reqSentBox) {
+        reqSentBox.classList.remove("hidden");
+      }
+
+      showToast(
+        wasAvailable ? "Request Submitted" : "Added to Waitlist",
+        "Email sent — check your inbox to communicate further for book handover."
+      );
+    }
+
+    async function submitInviteRequest(event) {
+      event.preventDefault();
+      const name = document.getElementById("inv-name").value.trim();
+      const email = document.getElementById("inv-email").value.trim().toLowerCase();
+      const phone = document.getElementById("inv-phone").value.trim();
+      const city = document.getElementById("inv-city").value.trim();
+      const vouch = document.getElementById("inv-vouch").value.trim();
+      const bookIdea = document.getElementById("inv-book").value.trim();
+
+      const prefix = (name.replace(/[^A-Za-z]/g, "").toUpperCase() + "READ").slice(0, 4);
+      memberCountHint += 1;
+      const paddedNumber = String(memberCountHint).padStart(3, "0");
+      const memberId = `BC-${prefix}-${paddedNumber}`;
+      lastIssuedMemberId = memberId;
+
+      let autoEmailSent = false;
+      let autoEmailErr = "";
+      if (window.emailjs && EMAILJS_PUBLIC_KEY && EMAILJS_SERVICE_ID && EMAILJS_TEMPLATE_ID) {
+        try {
+          await window.emailjs.send(
+            EMAILJS_SERVICE_ID,
+            EMAILJS_TEMPLATE_ID,
+            {
+              to_name: name,
+              to_email: email,
+              member_id: memberId,
+              city
+            },
+            { publicKey: EMAILJS_PUBLIC_KEY }
+          );
+          autoEmailSent = true;
+        } catch (err) {
+          console.error("EmailJS send error:", err);
+          autoEmailErr = err?.text || err?.message || "EmailJS delivery failed";
+        }
+      }
+
+      let formspreeLogged = false;
+      try {
+        const res = await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `[Book & Chai] New Member Joined: ${name} (${memberId})`,
+            memberId,
+            name,
+            email,
+            phone,
+            city,
+            vouch,
+            bookIdea: bookIdea || "Not specified"
+          })
+        });
+        formspreeLogged = res.ok;
+      } catch (err) {
+        console.error("Formspree invite log error:", err);
+      }
+
+      if (db && currentUser) {
+        try {
+          const memberRef = doc(db, "artifacts", appId, "public", "data", "members", memberId);
+          await setDoc(memberRef, {
+            memberId,
+            name,
+            email,
+            phone,
+            city,
+            vouch,
+            bookIdea,
+            welcomeEmailSent: autoEmailSent,
+            welcomeEmailError: autoEmailErr,
+            formspreeLogged,
+            createdAt: Date.now()
+          });
+        } catch (err) {
+          console.error("Cloud member save error:", err);
+        }
+      }
+
+      const issuedBox = document.getElementById("inv-issued-box");
+      const issuedIdEl = document.getElementById("inv-issued-id");
+      const autoStatusEl = document.getElementById("inv-auto-email-status");
+      const invForm = document.getElementById("inv-form");
+
+      if (issuedIdEl) issuedIdEl.textContent = memberId;
+      if (autoStatusEl) {
+        if (autoEmailSent) {
+          autoStatusEl.className = "text-[11px] text-forest font-medium mt-2";
+          autoStatusEl.textContent =
+            currentLang === "ja"
+              ? `✓ ${email} 宛にメールを送信しました。`
+              : `✓ Email sent to ${email}.`;
+        } else if (autoEmailErr) {
+          autoStatusEl.className = "text-[11px] text-terracotta font-medium mt-2";
+          autoStatusEl.textContent = `Note: Auto-email could not be delivered (${autoEmailErr}). Please copy your ID above.`;
+        } else {
+          autoStatusEl.textContent = "";
+        }
+      }
+      if (issuedBox) issuedBox.classList.remove("hidden");
+      if (invForm) {
+        invForm.reset();
+        invForm.classList.add("hidden");
+      }
+
+      showToast("Member ID Issued", `Your ID is ${memberId}. Keep it handy to list books!`);
+    }
+
+    function copyIssuedId() {
+      const idText = document.getElementById("inv-issued-id")?.textContent || lastIssuedMemberId;
+      if (!idText) return;
+      const tempInput = document.createElement("input");
+      tempInput.value = idText;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      document.execCommand("copy");
+      document.body.removeChild(tempInput);
+      showToast("Copied", `${idText} copied to clipboard.`);
+    }
+
+    function useIssuedIdToAddBook() {
+      const idText = document.getElementById("inv-issued-id")?.textContent || lastIssuedMemberId;
+      closeModal("invite-modal");
+      openModal("add-book-modal");
+      const idField = document.getElementById("new-member-id");
+      if (idField && idText) {
+        idField.value = idText;
+      }
+    }
+
+    async function submitNewBook(event) {
+      event.preventDefault();
+      const memberId = document.getElementById("new-member-id").value.trim().toUpperCase();
+      const idErrorEl = document.getElementById("add-id-error");
+      const isValidFormat = /^BC-[A-Z0-9]{4}-\d{3}$/.test(memberId);
+
+      if (!isValidFormat) {
+        if (idErrorEl) {
+          idErrorEl.textContent = t("add_err_invalid_id");
+          idErrorEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      if (idErrorEl) idErrorEl.classList.add("hidden");
+
+      const title = document.getElementById("new-title").value.trim();
+      const author = document.getElementById("new-author").value.trim();
+      const tier = document.getElementById("new-tier").value;
+      const city = document.getElementById("new-city").value.trim();
+      const owner = document.getElementById("new-owner").value.trim();
+      const ownerEmail = document.getElementById("new-owner-email").value.trim().toLowerCase();
+      const note =
+        document.getElementById("new-note").value.trim() ||
+        "Clean copy — happy to share with fellow readers in the circle.";
+
+      const coverPalettes = [
+        "bg-gradient-to-br from-[#233934] via-[#2F5241] to-[#16241F]",
+        "bg-gradient-to-br from-[#8C3F27] via-[#B55D3D] to-[#4A2013]",
+        "bg-gradient-to-br from-[#243247] via-[#344966] to-[#151D29]",
+        "bg-gradient-to-br from-[#6E3B3B] via-[#8F4F4A] to-[#3D1F1F]"
+      ];
+      const coverBg = coverPalettes[books.length % coverPalettes.length];
+
+      const bookId = String(Date.now());
+      const newBook = {
+        id: bookId,
+        title,
+        author,
+        tier,
+        genre: tier === "pass-along" ? "Pass Along" : "Lend · 30d",
+        city,
+        owner,
+        ownerEmail,
+        ownerMemberId: memberId,
+        borrowerEmail: "",
+        status: "Available",
+        coverBg,
+        note,
+        createdAt: Date.now()
+      };
+
+      books.unshift(newBook);
+      renderBooks();
+
+      if (db && currentUser) {
+        try {
+          const bookRef = doc(db, "artifacts", appId, "public", "data", "books", bookId);
+          await setDoc(bookRef, newBook);
+        } catch (err) {
+          console.error("Cloud new book error:", err);
+        }
+      }
+
+      try {
+        await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `[Book & Chai] New Book Added: ${title}`,
+            memberId,
+            title,
+            author,
+            tier,
+            city,
+            owner,
+            ownerEmail,
+            note
+          })
+        });
+      } catch (err) {
+        console.error("Formspree new book error:", err);
+      }
+
+      showToast("Book Published", `"${title}" has been added to the bookshelf.`);
+      event.target.reset();
+      closeModal("add-book-modal");
+    }
+
+    function openConfirmStatusModal(bookId) {
+      const book = books.find((b) => String(b.id) === String(bookId));
+      if (!book) return;
+
+      document.getElementById("confirm-book-id").value = String(book.id);
+      document.getElementById("confirm-modal-title").textContent = book.title;
+      document.getElementById("confirm-modal-meta").textContent = `Shared by ${book.owner} · Current status: ${book.status}`;
+
+      const errorEl = document.getElementById("confirm-error");
+      if (errorEl) errorEl.classList.add("hidden");
+
+      const actionSelect = document.getElementById("confirm-action");
+      if (actionSelect) {
+        actionSelect.value = book.status === "Borrowed" ? "mark-available" : "mark-borrowed";
+      }
+      toggleRecipientEmailField();
+      openModal("confirm-status-modal");
+    }
+
+    function toggleRecipientEmailField() {
+      const actionVal = document.getElementById("confirm-action")?.value;
+      const wrap = document.getElementById("confirm-recipient-wrap");
+      if (wrap) {
+        wrap.classList.toggle("hidden", actionVal !== "mark-borrowed");
+      }
+    }
+
+    async function submitConfirmStatus(event) {
+      event.preventDefault();
+      const bookId = String(document.getElementById("confirm-book-id").value);
+      const action = document.getElementById("confirm-action").value;
+      const emailInput = document.getElementById("confirm-email").value.trim().toLowerCase();
+      const memberIdInput = document.getElementById("confirm-member-id").value.trim().toUpperCase();
+      const recipientEmailInput = document.getElementById("confirm-recipient-email").value.trim().toLowerCase();
+      const errorEl = document.getElementById("confirm-error");
+
+      const book = books.find((b) => String(b.id) === bookId);
+      if (!book) return;
+
+      const ownerEmailMatch = book.ownerEmail && book.ownerEmail.toLowerCase() === emailInput;
+      const ownerIdMatch = book.ownerMemberId && book.ownerMemberId.toUpperCase() === memberIdInput;
+      const isPassAlongRecipientReturn =
+        book.tier === "pass-along" &&
+        action === "mark-available" &&
+        book.borrowerEmail &&
+        book.borrowerEmail.toLowerCase() === emailInput &&
+        /^BC-[A-Z0-9]{4}-\d{3}$/.test(memberIdInput);
+
+      if (!(ownerEmailMatch && ownerIdMatch) && !isPassAlongRecipientReturn) {
+        if (errorEl) {
+          errorEl.textContent = t("conf_err_mismatch");
+          errorEl.classList.remove("hidden");
+        }
+        return;
+      }
+
+      if (errorEl) errorEl.classList.add("hidden");
+
+      if (action === "mark-borrowed") {
+        book.status = "Borrowed";
+        if (recipientEmailInput) {
+          book.borrowerEmail = recipientEmailInput;
+        }
+      } else {
+        book.status = "Available";
+        if (book.tier === "pass-along" && isPassAlongRecipientReturn) {
+          book.ownerEmail = emailInput;
+          book.ownerMemberId = memberIdInput;
+        }
+        book.borrowerEmail = "";
+      }
+
+      renderBooks();
+
+      const nowTs = Date.now();
+
+      if (db && currentUser) {
+        try {
+          const bookRef = doc(db, "artifacts", appId, "public", "data", "books", String(book.id));
+          await updateDoc(bookRef, {
+            status: book.status,
+            owner: book.owner,
+            ownerEmail: book.ownerEmail,
+            ownerMemberId: book.ownerMemberId,
+            borrowerEmail: book.borrowerEmail || ""
+          });
+        } catch (err) {
+          console.error("Cloud status sync error:", err);
+        }
+
+        try {
+          const confId = `${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
+          const confRef = doc(db, "artifacts", appId, "public", "data", "confirmations", confId);
+          await setDoc(confRef, {
+            bookId: String(book.id),
+            bookTitle: book.title,
+            tier: book.tier || "lend",
+            newStatus: book.status,
+            verifiedByEmail: emailInput,
+            memberId: memberIdInput,
+            recipientEmail: book.borrowerEmail || "",
+            confirmedAt: nowTs
+          });
+        } catch (err) {
+          console.error("Cloud confirmation log error:", err);
+        }
+      }
+
+      try {
+        await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `[Book & Chai] Status Updated (${book.status}): ${book.title}`,
+            bookTitle: book.title,
+            newStatus: book.status,
+            verifiedByEmail: emailInput,
+            memberId: memberIdInput,
+            recipientEmail: book.borrowerEmail || "Not specified"
+          })
+        });
+      } catch (err) {
+        console.error("Formspree status log error:", err);
+      }
+
+      showToast(
+        "Status Updated",
+        `"${book.title}" is now marked as ${book.status}.`
+      );
+
+      event.target.reset();
+      closeModal("confirm-status-modal");
+    }
+
+    async function submitContactForm(event) {
+      event.preventDefault();
+      const name = document.getElementById("contact-name").value.trim();
+      const email = document.getElementById("contact-email").value.trim();
+      const topic = document.getElementById("contact-topic").value;
+      const message = document.getElementById("contact-message").value.trim();
+
+      try {
+        await fetch(FORMSPREE_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            _subject: `[Book & Chai Contact] ${topic} — from ${name}`,
+            name,
+            email,
+            topic,
+            message
+          })
+        });
+      } catch (err) {
+        console.error("Formspree contact error:", err);
+      }
+
+      showToast("Message Sent", "Thank you! We will reply to your email shortly.");
+      event.target.reset();
+      closeModal("contact-modal");
+    }
+
+    function showToast(title, message) {
+      const container = document.getElementById("toast-container");
+      if (!container) return;
+      const toast = document.createElement("div");
+      toast.className =
+        "pointer-events-auto bg-ink text-cream p-4 rounded-sm shadow-lg border border-hairline transition-all duration-300 transform translate-y-2 opacity-0";
+      toast.innerHTML = `
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="font-medium text-xs uppercase tracking-wider text-cream">${title}</p>
+            <p class="text-xs text-cream/85 mt-1 leading-relaxed">${message}</p>
+          </div>
+          <button onclick="this.parentElement.parentElement.remove()" class="text-cream/70 hover:text-cream text-xs cursor-pointer">✕</button>
+        </div>
+      `;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove("translate-y-2", "opacity-0");
+      });
+
+      setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-2");
+        setTimeout(() => toast.remove(), 300);
+      }, 4500);
+    }
+
+    window.setLanguage = setLanguage;
+    window.toggleNavMenu = toggleNavMenu;
+    window.closeNavMenu = closeNavMenu;
+    window.openModal = openModal;
+    window.closeModal = closeModal;
+    window.switchToInviteModal = switchToInviteModal;
+    window.setTierFilter = setTierFilter;
+    window.resetFilters = resetFilters;
+    window.renderBooks = renderBooks;
+    window.openRequestModal = openRequestModal;
+    window.toggleRequestPostalNote = toggleRequestPostalNote;
+    window.submitBookRequest = submitBookRequest;
+    window.submitInviteRequest = submitInviteRequest;
+    window.copyIssuedId = copyIssuedId;
+    window.useIssuedIdToAddBook = useIssuedIdToAddBook;
+    window.submitNewBook = submitNewBook;
+    window.openConfirmStatusModal = openConfirmStatusModal;
+    window.toggleRecipientEmailField = toggleRecipientEmailField;
+    window.submitConfirmStatus = submitConfirmStatus;
+    window.submitContactForm = submitContactForm;
+
+    window.addEventListener("click", (e) => {
+      ["request-modal", "add-book-modal", "invite-modal", "confirm-status-modal", "contact-modal", "mail-modal"].forEach((id) => {
+        const modal = document.getElementById(id);
+        if (modal && e.target === modal) closeModal(id);
+      });
+
+      const drawer = document.getElementById("nav-menu-drawer");
+      const menuBtn = document.getElementById("nav-menu-btn");
+      if (drawer && menuBtn && !drawer.classList.contains("hidden") && !drawer.contains(e.target) && !menuBtn.contains(e.target)) {
+        closeNavMenu();
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      setLanguage(currentLang);
+      initCloudSync();
+    });
+  </script>
+</body>
+</html>
