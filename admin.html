@@ -478,7 +478,7 @@
         body.innerHTML = rows.map((c) => {
           const needsFollowUp = c.actionType === "checkin_flag" || Boolean(c.followUpRequired);
           const followUpCell = needsFollowUp
-            ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#a85d43]/12 text-[#a85d43] border border-[#a85d43]/30">Admin needs to follow up</span>`
+            ? `<span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#a85d43]/12 text-[#a85d43] border border-[#a85d43]/30">Follow up</span>`
             : `<span class="text-[#77766b]">—</span>`;
           return `
           <tr class="hover:bg-[#f7f4ec]/70">
