@@ -672,13 +672,29 @@
         <input type="hidden" id="req-book-id" />
 
         <div>
+          <div class="flex items-center justify-between mb-1">
+            <label data-i18n="req_label_id" class="text-xs font-medium text-ink">Member Invite ID *</label>
+            <button type="button" onclick="switchFromRequestToInviteModal()" data-i18n="add_get_id_link" class="text-[11px] text-terracotta underline underline-offset-2 cursor-pointer">
+              Need an ID? Join Circle →
+            </button>
+          </div>
+          <input type="text" id="req-member-id" required data-i18n-placeholder="add_ph_id" placeholder="BC-XXXX-000" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs uppercase text-ink focus:outline-none focus:border-ink" />
+          <div id="req-id-error" class="hidden mt-1.5 text-[11px] text-terracotta leading-relaxed">
+            <span id="req-id-error-text"></span>
+            <button type="button" onclick="switchFromRequestToInviteModal()" data-i18n="inline_join_link" class="ml-1 font-semibold underline underline-offset-2 text-terracotta hover:text-ink cursor-pointer">
+              Join Circle →
+            </button>
+          </div>
+        </div>
+
+        <div>
           <label data-i18n="req_label_name" class="block text-xs font-medium text-ink mb-1">Your Name *</label>
           <input type="text" id="req-member-name" required data-i18n-placeholder="req_ph_name" placeholder="Your full name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
         </div>
 
         <div>
-          <label data-i18n="req_label_contact" class="block text-xs font-medium text-ink mb-1">Email or Instagram Handle *</label>
-          <input type="text" id="req-contact" required data-i18n-placeholder="req_ph_contact" placeholder="you@example.com or @handle" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
+          <label data-i18n="req_label_contact" class="block text-xs font-medium text-ink mb-1">Registered Email ID *</label>
+          <input type="email" id="req-contact" required data-i18n-placeholder="req_ph_contact" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
         </div>
 
         <div>
@@ -732,7 +748,12 @@
             </button>
           </div>
           <input type="text" id="new-member-id" required data-i18n-placeholder="add_ph_id" placeholder="BC-XXXX-000" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs uppercase text-ink focus:outline-none focus:border-ink" />
-          <p id="add-id-error" class="hidden mt-1 text-[11px] text-terracotta"></p>
+          <div id="add-id-error" class="hidden mt-1.5 text-[11px] text-terracotta leading-relaxed">
+            <span id="add-id-error-text"></span>
+            <button type="button" onclick="switchToInviteModal()" data-i18n="inline_join_link" class="ml-1 font-semibold underline underline-offset-2 text-terracotta hover:text-ink cursor-pointer">
+              Join Circle →
+            </button>
+          </div>
         </div>
 
         <div class="grid sm:grid-cols-2 gap-3">
@@ -766,7 +787,7 @@
             <input type="text" id="new-owner" required data-i18n-placeholder="add_ph_owner" placeholder="Your display name" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
           </div>
           <div>
-            <label data-i18n="add_label_email" class="block text-xs font-medium text-ink mb-1">Your Email ID *</label>
+            <label data-i18n="add_label_email" class="block text-xs font-medium text-ink mb-1">Registered Email ID *</label>
             <input type="email" id="new-owner-email" required data-i18n-placeholder="add_ph_email" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
           </div>
         </div>
@@ -863,11 +884,12 @@
     <div class="bg-cream rounded-sm max-w-md w-full p-6 sm:p-7 border border-hairline shadow-xl relative my-8">
       <button onclick="closeModal('confirm-status-modal')" class="absolute top-4 right-4 text-sepia hover:text-ink text-sm cursor-pointer">✕</button>
 
-      <p data-i18n="conf_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Owner & Borrower Verification</p>
+      <p data-i18n="conf_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Owner & Member Verification</p>
       <h3 id="confirm-modal-title" class="font-editorial text-2xl text-ink mt-1">Confirm Book Status</h3>
       <p id="confirm-modal-meta" class="text-xs text-sepia mt-1"></p>
+      <p id="confirm-tier-rule-note" class="text-[11px] text-sepia mt-1.5 leading-relaxed"></p>
 
-      <form onsubmit="submitConfirmStatus(event)" class="mt-5 space-y-3.5">
+      <form onsubmit="submitConfirmStatus(event)" class="mt-4 space-y-3.5">
         <input type="hidden" id="confirm-book-id" />
 
         <div>
@@ -879,12 +901,17 @@
         </div>
 
         <div>
-          <label data-i18n="conf_email_label" class="block text-xs font-medium text-ink mb-1">Email ID Used When Listing Book *</label>
+          <label data-i18n="conf_email_label" class="block text-xs font-medium text-ink mb-1">Registered Member Email ID *</label>
           <input type="email" id="confirm-email" required data-i18n-placeholder="conf_email_ph" placeholder="you@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
         </div>
 
         <div>
-          <label data-i18n="conf_id_label" class="block text-xs font-medium text-ink mb-1">Member Invite ID *</label>
+          <div class="flex items-center justify-between mb-1">
+            <label data-i18n="conf_id_label" class="text-xs font-medium text-ink">Member Invite ID *</label>
+            <button type="button" onclick="switchFromConfirmToInviteModal()" data-i18n="add_get_id_link" class="text-[11px] text-terracotta underline underline-offset-2 cursor-pointer">
+              Need an ID? Join Circle →
+            </button>
+          </div>
           <input type="text" id="confirm-member-id" required data-i18n-placeholder="conf_id_ph" placeholder="BC-XXXX-000" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs uppercase text-ink focus:outline-none focus:border-ink" />
         </div>
 
@@ -892,11 +919,16 @@
           <label data-i18n="conf_rec_label" class="block text-xs font-medium text-ink mb-1">Recipient / Borrower Email (Optional)</label>
           <input type="email" id="confirm-recipient-email" data-i18n-placeholder="conf_rec_ph" placeholder="borrower@example.com" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink" />
           <p data-i18n="conf_rec_hint" class="mt-1 text-[11px] text-sepia leading-relaxed">
-            For Pass Along books, adding the recipient’s email allows them to mark the book Available again after reading.
+            For Pass Along books, any verified circle member with a Member Invite ID can mark the book Available again after reading.
           </p>
         </div>
 
-        <p id="confirm-error" class="hidden text-[11px] text-terracotta"></p>
+        <div id="confirm-error" class="hidden text-[11px] text-terracotta leading-relaxed">
+          <span id="confirm-error-text"></span>
+          <button type="button" onclick="switchFromConfirmToInviteModal()" data-i18n="inline_join_link" class="ml-1 font-semibold underline underline-offset-2 text-terracotta hover:text-ink cursor-pointer">
+            Join Circle →
+          </button>
+        </div>
 
         <button type="submit" data-i18n="conf_btn_submit" class="w-full py-2.5 rounded-sm bg-ink text-cream text-xs font-medium hover:bg-ink/90 transition-colors cursor-pointer">
           Verify & Update Status
@@ -1023,6 +1055,7 @@
       getFirestore,
       collection,
       doc,
+      getDoc,
       setDoc,
       updateDoc,
       runTransaction,
@@ -1116,6 +1149,53 @@
       );
     }
 
+    function showInlineError(containerId, textId, message, showJoinLink = false) {
+      const container = document.getElementById(containerId);
+      const textEl = document.getElementById(textId);
+      if (!container || !textEl) return;
+      textEl.textContent = message;
+      const joinBtn = container.querySelector("[data-i18n='inline_join_link']");
+      if (joinBtn) {
+        joinBtn.classList.toggle("hidden", !showJoinLink);
+      }
+      container.classList.remove("hidden");
+    }
+
+    function hideInlineError(containerId) {
+      const container = document.getElementById(containerId);
+      if (container) container.classList.add("hidden");
+    }
+
+    async function verifyExistingMember(memberIdInput, emailInput = "") {
+      const normalizedId = (memberIdInput || "").trim().toUpperCase();
+      const normalizedEmail = (emailInput || "").trim().toLowerCase();
+
+      if (!/^BC-[A-Z0-9]{4}-\d{3}$/.test(normalizedId)) {
+        return { valid: false, reason: "not_member" };
+      }
+
+      if (!db || !currentUser) {
+        return { valid: false, reason: "offline" };
+      }
+
+      try {
+        const dirRef = doc(db, "artifacts", appId, "public", "data", "member_directory", normalizedId);
+        const dirSnap = await getDoc(dirRef);
+        if (!dirSnap.exists()) {
+          return { valid: false, reason: "not_member" };
+        }
+        const memberData = dirSnap.data() || {};
+        const storedEmail = (memberData.email || "").trim().toLowerCase();
+        if (normalizedEmail && storedEmail && storedEmail !== normalizedEmail) {
+          return { valid: false, reason: "email_mismatch" };
+        }
+        return { valid: true, member: memberData };
+      } catch (err) {
+        console.error("Member verification error:", err);
+        return { valid: false, reason: "not_member" };
+      }
+    }
+
     const I18N = {
       en: {
         nav_menu: "Menu",
@@ -1180,10 +1260,11 @@
         action_confirm: "Confirm Status",
         req_eyebrow_request: "Request Book",
         req_eyebrow_waitlist: "Join Waitlist",
+        req_label_id: "Member Invite ID *",
         req_label_name: "Your Name *",
         req_ph_name: "Your full name",
-        req_label_contact: "Email or Instagram Handle *",
-        req_ph_contact: "you@example.com or @handle",
+        req_label_contact: "Registered Email ID *",
+        req_ph_contact: "you@example.com",
         req_label_handoff: "Handoff Preference *",
         req_opt_station: "Local Station Handoff (Free)",
         req_opt_clickpost: "Japan Post Mail: Click Post (¥185 · Receiver Pays)",
@@ -1202,6 +1283,7 @@
         add_title: "Add a Book to the Shelf",
         add_label_id: "Member Invite ID *",
         add_get_id_link: "Need an ID? Join Circle →",
+        inline_join_link: "Join Circle →",
         add_ph_id: "BC-XXXX-000",
         add_label_title: "Book Title *",
         add_ph_title: "Enter book title",
@@ -1214,12 +1296,13 @@
         add_ph_city: "e.g., Yokohama / Nationwide",
         add_label_owner: "Your Name *",
         add_ph_owner: "Your display name",
-        add_label_email: "Your Email ID *",
+        add_label_email: "Registered Email ID *",
         add_ph_email: "you@example.com",
         add_label_note: "Short Note & Condition",
         add_ph_note: "e.g., Paperback, clean copy — happy to ship nationwide.",
         add_btn_submit: "Publish to Bookshelf",
-        add_err_invalid_id: "Please enter a valid Member Invite ID (or click Join Circle → to get one first).",
+        err_member_not_found: "Member not found. Please join the circle first:",
+        err_member_email_mismatch: "This email does not match the registered Member Invite ID.",
         inv_eyebrow: "Closed-Circle Entry",
         inv_title: "Join the Circle",
         inv_subtitle: "Receive your Member Invite ID immediately so you can list and borrow books across Japan.",
@@ -1240,20 +1323,22 @@
         inv_label_book: "1–2 English Books You’d Love to Share (Optional)",
         inv_ph_book: "List 1–2 English book titles you can share",
         inv_btn_submit: "Generate Member ID & Join",
-        conf_eyebrow: "Owner & Borrower Verification",
+        conf_eyebrow: "Owner & Member Verification",
         conf_title: "Confirm Book Status",
         conf_action_label: "Status Update *",
         conf_opt_borrowed: "Confirm Handoff / Mark as Borrowed",
         conf_opt_available: "Mark as Available Again (Returned / Ready to Pass Along)",
-        conf_email_label: "Email ID Used When Listing Book *",
+        conf_email_label: "Registered Member Email ID *",
         conf_email_ph: "you@example.com",
         conf_id_label: "Member Invite ID *",
         conf_id_ph: "BC-XXXX-000",
         conf_rec_label: "Recipient / Borrower Email (Optional)",
         conf_rec_ph: "borrower@example.com",
-        conf_rec_hint: "For Pass Along books, adding the recipient’s email allows them to mark the book Available again after reading.",
+        conf_rec_hint: "For Pass Along books, any verified circle member with a Member Invite ID can mark the book Available again after reading.",
         conf_btn_submit: "Verify & Update Status",
-        conf_err_mismatch: "Email ID and Member Invite ID do not match this book’s record.",
+        conf_err_lend_owner_only: "Only the original book owner (matching owner Member ID & Email) can update status for Lend books.",
+        conf_rule_lend: "Lend · 30d rule: Only the original owner's Member ID & Email can confirm handoff or return.",
+        conf_rule_pass: "Pass Along rule: Any verified circle member with a Member Invite ID can confirm handoff or mark Available again.",
         mail_eyebrow: "Postage Paid by Receiver",
         mail_title: "Mail & Handoff Across Japan",
         mail_intro: "Same-city station handoffs are free. For readers in other cities, flat-rate domestic mail envelopes drop straight into any red street postbox (no counter wait) and are always paid by the receiver (borrower):",
@@ -1346,10 +1431,11 @@
         action_confirm: "ステータス確認",
         req_eyebrow_request: "本をリクエスト",
         req_eyebrow_waitlist: "順番待ちに登録",
+        req_label_id: "メンバー招待ID *",
         req_label_name: "お名前 *",
         req_ph_name: "お名前を入力",
-        req_label_contact: "メールアドレス または Instagram *",
-        req_ph_contact: "you@example.com または @handle",
+        req_label_contact: "登録済みのメールアドレス *",
+        req_ph_contact: "you@example.com",
         req_label_handoff: "受け取り方法 *",
         req_opt_station: "最寄り駅での手渡し（無料）",
         req_opt_clickpost: "日本郵便：クリックポスト（¥185 · 受取人払い）",
@@ -1368,6 +1454,7 @@
         add_title: "本をシェアする",
         add_label_id: "メンバー招待ID *",
         add_get_id_link: "IDをお持ちでない方はこちら →",
+        inline_join_link: "サークル参加 →",
         add_ph_id: "BC-XXXX-000",
         add_label_title: "本のタイトル *",
         add_ph_title: "本のタイトルを入力",
@@ -1380,12 +1467,13 @@
         add_ph_city: "例：横浜 / 関東",
         add_label_owner: "お名前 *",
         add_ph_owner: "表示名を入力",
-        add_label_email: "あなたのメールアドレス（受け渡し・状態確認用）*",
+        add_label_email: "登録済みのメールアドレス *",
         add_ph_email: "you@example.com",
         add_label_note: "本の状態・メモ",
         add_ph_note: "例：ハードカバー・状態良好。全国郵送対応可能です。",
         add_btn_submit: "本棚に公開する",
-        add_err_invalid_id: "有効なメンバー招待IDを入力してください（未登録の場合は「サークル参加」から発行できます）。",
+        err_member_not_found: "メンバーが見つかりません。先にこちらから参加してください：",
+        err_member_email_mismatch: "入力されたメールアドレスがメンバー招待IDの登録情報と一致しません。",
         inv_eyebrow: "招待制サークル参加",
         inv_title: "サークルに参加する",
         inv_subtitle: "登録後すぐにメンバー招待IDが発行され、日本全国で本の登録・リクエストが可能になります。",
@@ -1406,20 +1494,22 @@
         inv_label_book: "シェアしたい英語本（1〜2冊・任意）",
         inv_ph_book: "シェアしたい英語本のタイトルを入力",
         inv_btn_submit: "メンバーIDを発行して参加",
-        conf_eyebrow: "持ち主・受取人確認",
+        conf_eyebrow: "持ち主・メンバー確認",
         conf_title: "本のステータスを更新",
         conf_action_label: "更新内容 *",
         conf_opt_borrowed: "受け渡し完了 / 貸出中（Borrowed）にする",
         conf_opt_available: "返却完了・再シェア可能（Available）にする",
-        conf_email_label: "登録時のメールアドレス *",
+        conf_email_label: "登録済みのメールアドレス *",
         conf_email_ph: "you@example.com",
         conf_id_label: "メンバー招待ID *",
         conf_id_ph: "BC-XXXX-000",
         conf_rec_label: "受取人（借り手）のメールアドレス（任意）",
         conf_rec_ph: "borrower@example.com",
-        conf_rec_hint: "Pass Alongの本の場合、受取人のメールを登録すると、読了後に受取人自身で「貸出可能」へ戻せます。",
+        conf_rec_hint: "Pass Alongの本は、メンバー招待IDを持つサークルメンバーであれば誰でも読了後に「貸出可能」へ戻せます。",
         conf_btn_submit: "認証してステータスを更新",
-        conf_err_mismatch: "メールアドレスまたはメンバー招待IDが登録情報と一致しません。",
+        conf_err_lend_owner_only: "Lend（貸出）の本は、登録した持ち主本人のメンバー招待IDとメールアドレスでのみステータスを更新できます。",
+        conf_rule_lend: "Lend · 30日ルール：出品した持ち主本人のメンバーIDとメールのみ更新できます。",
+        conf_rule_pass: "Pass Alongルール：メンバー招待IDを持つサークルメンバーであれば誰でも受け渡し完了・再シェア可能に更新できます。",
         mail_eyebrow: "送料は受取人払い",
         mail_title: "日本全国の郵送・手渡しガイド",
         mail_intro: "同じ街なら駅の改札で無料手渡し、遠方の場合は郵便ポストへ投函できる全国一律郵便（受取人払い）を利用します：",
@@ -1525,6 +1615,16 @@
 
     function switchToInviteModal() {
       closeModal("add-book-modal");
+      openModal("invite-modal");
+    }
+
+    function switchFromRequestToInviteModal() {
+      closeModal("request-modal");
+      openModal("invite-modal");
+    }
+
+    function switchFromConfirmToInviteModal() {
+      closeModal("confirm-status-modal");
       openModal("invite-modal");
     }
 
@@ -1654,6 +1754,7 @@
       const reqSentBox = document.getElementById("req-sent-box");
       if (reqForm) reqForm.classList.remove("hidden");
       if (reqSentBox) reqSentBox.classList.add("hidden");
+      hideInlineError("req-id-error");
 
       document.getElementById("req-book-id").value = String(book.id);
       document.getElementById("req-modal-title").textContent = book.title;
@@ -1706,10 +1807,22 @@
     async function submitBookRequest(event) {
       event.preventDefault();
       const bookId = String(document.getElementById("req-book-id").value);
+      const requesterMemberId = document.getElementById("req-member-id").value.trim().toUpperCase();
       const memberName = document.getElementById("req-member-name").value.trim();
-      const contact = document.getElementById("req-contact").value.trim();
+      const contact = document.getElementById("req-contact").value.trim().toLowerCase();
       const handoff = document.getElementById("req-handoff").value;
       const station = document.getElementById("req-station").value.trim() || "Japan Post Mail";
+
+      const memberCheck = await verifyExistingMember(requesterMemberId, contact);
+      if (!memberCheck.valid) {
+        if (memberCheck.reason === "email_mismatch") {
+          showInlineError("req-id-error", "req-id-error-text", t("err_member_email_mismatch"), false);
+        } else {
+          showInlineError("req-id-error", "req-id-error-text", t("err_member_not_found"), true);
+        }
+        return;
+      }
+      hideInlineError("req-id-error");
 
       const book = books.find((b) => String(b.id) === bookId);
       if (!book) return;
@@ -1743,15 +1856,15 @@
             {
               to_name: book.owner,
               to_email: ownerEmail,
-              email_intro: `${memberName} just requested your book "${book.title}" on Book & Chai!`,
+              email_intro: `${memberName} (${requesterMemberId}) just requested your book "${book.title}" on Book & Chai!`,
               book_title: book.title,
               owner_name: book.owner,
               owner_email: ownerEmail,
-              requester_name: memberName,
+              requester_name: `${memberName} (${requesterMemberId})`,
               requester_contact: contact,
               handoff_method: handoff,
               station_or_city: station,
-              reply_to: contact.includes("@") && !contact.startsWith("@") ? contact : CIRCLE_EMAIL
+              reply_to: contact.includes("@") ? contact : CIRCLE_EMAIL
             },
             { publicKey: EMAILJS_PUBLIC_KEY }
           );
@@ -1761,19 +1874,19 @@
           emailErrorReason = err?.text || err?.message || "EmailJS delivery blocked";
         }
 
-        if (contact.includes("@") && !contact.startsWith("@") && contact.toLowerCase() !== ownerEmail.toLowerCase()) {
+        if (contact.includes("@") && contact.toLowerCase() !== ownerEmail.toLowerCase()) {
           try {
             await window.emailjs.send(
               EMAILJS_SERVICE_ID,
               requestTemplateId,
               {
                 to_name: memberName,
-                to_email: contact.trim(),
+                to_email: contact,
                 email_intro: `Your request for "${book.title}" has been sent to ${book.owner}. Here are your handoff details:`,
                 book_title: book.title,
                 owner_name: book.owner,
                 owner_email: ownerEmail,
-                requester_name: memberName,
+                requester_name: `${memberName} (${requesterMemberId})`,
                 requester_contact: contact,
                 handoff_method: handoff,
                 station_or_city: station,
@@ -1800,6 +1913,7 @@
               bookAuthor: book.author,
               owner: book.owner,
               ownerEmail,
+              requesterMemberId,
               requesterName: memberName,
               requesterContact: contact,
               handoffMethod: handoff,
@@ -1822,6 +1936,7 @@
             tier: book.tier || "lend",
             owner: book.owner || "",
             ownerEmail,
+            requesterMemberId,
             requesterName: memberName,
             requesterContact: contact,
             handoff,
@@ -1971,6 +2086,14 @@
             formspreeLogged,
             createdAt: Date.now()
           });
+
+          const dirRef = doc(db, "artifacts", appId, "public", "data", "member_directory", memberId);
+          await setDoc(dirRef, {
+            memberId,
+            email,
+            name,
+            createdAt: Date.now()
+          });
         } catch (err) {
           console.error("Cloud member save error:", err);
         }
@@ -2030,25 +2153,25 @@
     async function submitNewBook(event) {
       event.preventDefault();
       const memberId = document.getElementById("new-member-id").value.trim().toUpperCase();
-      const idErrorEl = document.getElementById("add-id-error");
-      const isValidFormat = /^BC-[A-Z0-9]{4}-\d{3}$/.test(memberId);
+      const ownerEmail = document.getElementById("new-owner-email").value.trim().toLowerCase();
 
-      if (!isValidFormat) {
-        if (idErrorEl) {
-          idErrorEl.textContent = t("add_err_invalid_id");
-          idErrorEl.classList.remove("hidden");
+      const memberCheck = await verifyExistingMember(memberId, ownerEmail);
+      if (!memberCheck.valid) {
+        if (memberCheck.reason === "email_mismatch") {
+          showInlineError("add-id-error", "add-id-error-text", t("err_member_email_mismatch"), false);
+        } else {
+          showInlineError("add-id-error", "add-id-error-text", t("err_member_not_found"), true);
         }
         return;
       }
 
-      if (idErrorEl) idErrorEl.classList.add("hidden");
+      hideInlineError("add-id-error");
 
       const title = document.getElementById("new-title").value.trim();
       const author = document.getElementById("new-author").value.trim();
       const tier = document.getElementById("new-tier").value;
       const city = document.getElementById("new-city").value.trim();
       const owner = document.getElementById("new-owner").value.trim();
-      const ownerEmail = document.getElementById("new-owner-email").value.trim().toLowerCase();
       const note =
         document.getElementById("new-note").value.trim() ||
         "Clean copy — happy to share with fellow readers in the circle.";
@@ -2126,8 +2249,13 @@
       document.getElementById("confirm-modal-title").textContent = book.title;
       document.getElementById("confirm-modal-meta").textContent = `Shared by ${book.owner} · Current status: ${book.status}`;
 
-      const errorEl = document.getElementById("confirm-error");
-      if (errorEl) errorEl.classList.add("hidden");
+      const ruleNoteEl = document.getElementById("confirm-tier-rule-note");
+      if (ruleNoteEl) {
+        ruleNoteEl.textContent =
+          book.tier === "pass-along" ? t("conf_rule_pass") : t("conf_rule_lend");
+      }
+
+      hideInlineError("confirm-error");
 
       const actionSelect = document.getElementById("confirm-action");
       if (actionSelect) {
@@ -2152,29 +2280,30 @@
       const emailInput = document.getElementById("confirm-email").value.trim().toLowerCase();
       const memberIdInput = document.getElementById("confirm-member-id").value.trim().toUpperCase();
       const recipientEmailInput = document.getElementById("confirm-recipient-email").value.trim().toLowerCase();
-      const errorEl = document.getElementById("confirm-error");
 
       const book = books.find((b) => String(b.id) === bookId);
       if (!book) return;
 
-      const ownerEmailMatch = (book.ownerEmail || "").trim().toLowerCase() === emailInput;
-      const ownerIdMatch = (book.ownerMemberId || "").trim().toUpperCase() === memberIdInput;
-      const isPassAlongRecipientReturn =
-        book.tier === "pass-along" &&
-        action === "mark-available" &&
-        Boolean((book.borrowerEmail || "").trim()) &&
-        (book.borrowerEmail || "").trim().toLowerCase() === emailInput &&
-        /^BC-[A-Z0-9]{4}-\d{3}$/.test(memberIdInput);
-
-      if (!(ownerEmailMatch && ownerIdMatch) && !isPassAlongRecipientReturn) {
-        if (errorEl) {
-          errorEl.textContent = t("conf_err_mismatch");
-          errorEl.classList.remove("hidden");
+      const memberCheck = await verifyExistingMember(memberIdInput, emailInput);
+      if (!memberCheck.valid) {
+        if (memberCheck.reason === "email_mismatch") {
+          showInlineError("confirm-error", "confirm-error-text", t("err_member_email_mismatch"), false);
+        } else {
+          showInlineError("confirm-error", "confirm-error-text", t("err_member_not_found"), true);
         }
         return;
       }
 
-      if (errorEl) errorEl.classList.add("hidden");
+      const isLendBook = book.tier !== "pass-along";
+      const ownerEmailMatch = (book.ownerEmail || "").trim().toLowerCase() === emailInput;
+      const ownerIdMatch = (book.ownerMemberId || "").trim().toUpperCase() === memberIdInput;
+
+      if (isLendBook && !(ownerEmailMatch && ownerIdMatch)) {
+        showInlineError("confirm-error", "confirm-error-text", t("conf_err_lend_owner_only"), false);
+        return;
+      }
+
+      hideInlineError("confirm-error");
 
       if (action === "mark-borrowed") {
         book.status = "Borrowed";
@@ -2183,7 +2312,8 @@
         }
       } else {
         book.status = "Available";
-        if (book.tier === "pass-along" && isPassAlongRecipientReturn) {
+        if (!isLendBook && !(ownerEmailMatch && ownerIdMatch)) {
+          book.owner = memberCheck.member?.name || book.owner;
           book.ownerEmail = emailInput;
           book.ownerMemberId = memberIdInput;
         }
@@ -2317,6 +2447,8 @@
     window.openModal = openModal;
     window.closeModal = closeModal;
     window.switchToInviteModal = switchToInviteModal;
+    window.switchFromRequestToInviteModal = switchFromRequestToInviteModal;
+    window.switchFromConfirmToInviteModal = switchFromConfirmToInviteModal;
     window.setTierFilter = setTierFilter;
     window.resetFilters = resetFilters;
     window.renderBooks = renderBooks;
