@@ -104,7 +104,6 @@
       outline-offset: 3px;
     }
 
-    /* Header */
     header.sticky {
       background: rgba(247, 244, 236, .9) !important;
       border-color: rgba(210, 203, 188, .8) !important;
@@ -133,14 +132,12 @@
     }
     #nav-menu-drawer a, #nav-menu-drawer button { border-radius: 9px; padding-top: .7rem; padding-bottom: .7rem; }
 
-    /* Shared page width and section rhythm */
     body > section > div,
     body > footer > div { max-width: 1160px !important; }
     body > section { border-color: var(--bc-line) !important; }
     #two-tier, #catalog, #pledge { padding-top: 5.2rem !important; padding-bottom: 5.2rem !important; }
     #handoff { padding-top: 3.5rem !important; padding-bottom: 3.5rem !important; }
 
-    /* Hero */
     body > section:first-of-type {
       position: relative;
       isolation: isolate;
@@ -203,7 +200,6 @@
     body > section:first-of-type button[data-i18n="hero_cta_add"] { background: var(--bc-card) !important; }
     body > section:first-of-type button[data-i18n="hero_cta_join"] { border-color: rgba(168,93,67,.45) !important; }
 
-    /* Editorial headings */
     h2.font-editorial {
       color: var(--bc-green-dark) !important;
       letter-spacing: -.035em !important;
@@ -218,7 +214,6 @@
     .text-sepia { color: var(--bc-muted) !important; }
     .text-terracotta { color: var(--bc-rust) !important; }
 
-    /* Two-tier shelf */
     #two-tier .grid.sm\:grid-cols-2 {
       overflow: hidden;
       border: 1px solid var(--bc-line) !important;
@@ -235,7 +230,6 @@
     .stamp-pass { color: var(--bc-green) !important; border-color: rgba(41,72,61,.28) !important; background: rgba(41,72,61,.07) !important; }
     .stamp-lend { color: var(--bc-rust) !important; border-color: rgba(168,93,67,.28) !important; background: rgba(168,93,67,.07) !important; }
 
-    /* Community catalog */
     #catalog { background: rgba(238,233,222,.42); }
     #catalog > div > div:first-child { margin-bottom: 2rem !important; }
     #catalog button[data-i18n="shelf_add_btn"] {
@@ -305,7 +299,6 @@
     #books-list article > div:last-child button:last-child { text-decoration: underline; text-underline-offset: 4px; }
     #empty-state { border: 1px dashed var(--bc-line); border-radius: 16px; margin-top: 1.5rem; }
 
-    /* Pledge and handoff */
     #pledge .grid.sm\:grid-cols-2 > div {
       padding: 1.35rem 1.4rem;
       border: 1px solid var(--bc-line);
@@ -322,7 +315,6 @@
     }
     #handoff button { border-radius: 999px !important; padding: .8rem 1.1rem !important; }
 
-    /* Footer */
     footer {
       background: #eae5d9 !important;
       color: var(--bc-muted) !important;
@@ -330,7 +322,6 @@
     footer .font-editorial { color: var(--bc-green-dark) !important; font-size: 1.8rem !important; }
     footer a, footer button { text-underline-offset: 4px; }
 
-    /* Modals, forms, and notices */
     [id$="-modal"] > div,
     [id$="-modal"] .bg-white {
       border-radius: 18px !important;
@@ -664,7 +655,6 @@
       <h3 id="req-modal-title" class="font-editorial text-2xl text-ink mt-1">Book Title</h3>
       <p id="req-modal-meta" class="text-xs text-sepia mt-1"></p>
 
-      <!-- Request Confirmation Box -->
       <div id="req-sent-box" class="hidden mt-5 p-4 bg-white border border-forest/30 rounded-sm">
         <p data-i18n="req_sent_badge" class="text-[10px] uppercase tracking-wider text-forest font-semibold">Request Logged · Check Your Inbox</p>
         <p id="req-sent-status" class="text-xs text-ink mt-1.5 leading-relaxed"></p>
@@ -806,7 +796,6 @@
         Receive your Member Invite ID immediately so you can list and borrow books across Japan.
       </p>
 
-      <!-- Issued ID Confirmation Box -->
       <div id="inv-issued-box" class="hidden mt-4 p-4 bg-white border border-forest/30 rounded-sm">
         <div class="flex items-center justify-between gap-2">
           <div>
@@ -1041,6 +1030,10 @@
     } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mzegppeg";
+    // Trigger to turn Formspree ON/OFF for non-contact forms (Join Circle, Add Book, Request Book, Confirm Status).
+    // Contact modal always uses Formspree when FORMSPREE_ENDPOINT is set.
+    const ENABLE_FORMSPREE_OTHER_FORMS = false;
+
     const CIRCLE_EMAIL = "bookandchai.circle@gmail.com";
     const STORAGE_LANG_KEY = "book_and_chai_lang_v1";
     const EMAILJS_PUBLIC_KEY = "VnHzFhtOcToIg0bHL";
@@ -1739,7 +1732,6 @@
         }
       }
 
-      // Send automatic email directly to the book owner & requester via EmailJS
       let directEmailSent = false;
       let emailErrorReason = "";
       const requestTemplateId = EMAILJS_REQUEST_TEMPLATE_ID || EMAILJS_TEMPLATE_ID;
@@ -1795,31 +1787,31 @@
         }
       }
 
-      // Log record via Formspree
       let formspreeLogged = false;
-      try {
-        const res = await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            _subject: `[Book & Chai] ${wasAvailable ? "Book Request" : "Waitlist"}: ${book.title} → Owner: ${book.owner}`,
-            type: wasAvailable ? "Book Request" : "Waitlist",
-            bookTitle: book.title,
-            bookAuthor: book.author,
-            owner: book.owner,
-            ownerEmail,
-            requesterName: memberName,
-            requesterContact: contact,
-            handoffMethod: handoff,
-            stationOrCity: station
-          })
-        });
-        formspreeLogged = res.ok;
-      } catch (err) {
-        console.error("Formspree request log error:", err);
+      if (ENABLE_FORMSPREE_OTHER_FORMS && FORMSPREE_ENDPOINT) {
+        try {
+          const res = await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              _subject: `[Book & Chai] ${wasAvailable ? "Book Request" : "Waitlist"}: ${book.title} → Owner: ${book.owner}`,
+              type: wasAvailable ? "Book Request" : "Waitlist",
+              bookTitle: book.title,
+              bookAuthor: book.author,
+              owner: book.owner,
+              ownerEmail,
+              requesterName: memberName,
+              requesterContact: contact,
+              handoffMethod: handoff,
+              stationOrCity: station
+            })
+          });
+          formspreeLogged = res.ok;
+        } catch (err) {
+          console.error("Formspree request log error:", err);
+        }
       }
 
-      // Log request/waitlist entry + email delivery status to Firestore for admin view
       if (db && currentUser) {
         try {
           const reqId = `${nowTs}_${Math.random().toString(36).slice(2, 7)}`;
@@ -1941,24 +1933,26 @@
       }
 
       let formspreeLogged = false;
-      try {
-        const res = await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            _subject: `[Book & Chai] New Member Joined: ${name} (${memberId})`,
-            memberId,
-            name,
-            email,
-            phone,
-            city,
-            vouch,
-            bookIdea: bookIdea || "Not specified"
-          })
-        });
-        formspreeLogged = res.ok;
-      } catch (err) {
-        console.error("Formspree invite log error:", err);
+      if (ENABLE_FORMSPREE_OTHER_FORMS && FORMSPREE_ENDPOINT) {
+        try {
+          const res = await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              _subject: `[Book & Chai] New Member Joined: ${name} (${memberId})`,
+              memberId,
+              name,
+              email,
+              phone,
+              city,
+              vouch,
+              bookIdea: bookIdea || "Not specified"
+            })
+          });
+          formspreeLogged = res.ok;
+        } catch (err) {
+          console.error("Formspree invite log error:", err);
+        }
       }
 
       if (db && currentUser) {
@@ -2097,24 +2091,26 @@
         }
       }
 
-      try {
-        await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            _subject: `[Book & Chai] New Book Added: ${title}`,
-            memberId,
-            title,
-            author,
-            tier,
-            city,
-            owner,
-            ownerEmail,
-            note
-          })
-        });
-      } catch (err) {
-        console.error("Formspree new book error:", err);
+      if (ENABLE_FORMSPREE_OTHER_FORMS && FORMSPREE_ENDPOINT) {
+        try {
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              _subject: `[Book & Chai] New Book Added: ${title}`,
+              memberId,
+              title,
+              author,
+              tier,
+              city,
+              owner,
+              ownerEmail,
+              note
+            })
+          });
+        } catch (err) {
+          console.error("Formspree new book error:", err);
+        }
       }
 
       showToast("Book Published", `"${title}" has been added to the bookshelf.`);
@@ -2230,21 +2226,23 @@
         }
       }
 
-      try {
-        await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            _subject: `[Book & Chai] Status Updated (${book.status}): ${book.title}`,
-            bookTitle: book.title,
-            newStatus: book.status,
-            verifiedByEmail: emailInput,
-            memberId: memberIdInput,
-            recipientEmail: book.borrowerEmail || "Not specified"
-          })
-        });
-      } catch (err) {
-        console.error("Formspree status log error:", err);
+      if (ENABLE_FORMSPREE_OTHER_FORMS && FORMSPREE_ENDPOINT) {
+        try {
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              _subject: `[Book & Chai] Status Updated (${book.status}): ${book.title}`,
+              bookTitle: book.title,
+              newStatus: book.status,
+              verifiedByEmail: emailInput,
+              memberId: memberIdInput,
+              recipientEmail: book.borrowerEmail || "Not specified"
+            })
+          });
+        } catch (err) {
+          console.error("Formspree status log error:", err);
+        }
       }
 
       showToast(
@@ -2263,20 +2261,22 @@
       const topic = document.getElementById("contact-topic").value;
       const message = document.getElementById("contact-message").value.trim();
 
-      try {
-        await fetch(FORMSPREE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            _subject: `[Book & Chai Contact] ${topic} — from ${name}`,
-            name,
-            email,
-            topic,
-            message
-          })
-        });
-      } catch (err) {
-        console.error("Formspree contact error:", err);
+      if (FORMSPREE_ENDPOINT) {
+        try {
+          await fetch(FORMSPREE_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+              _subject: `[Book & Chai Contact] ${topic} — from ${name}`,
+              name,
+              email,
+              topic,
+              message
+            })
+          });
+        } catch (err) {
+          console.error("Formspree contact error:", err);
+        }
       }
 
       showToast("Message Sent", "Thank you! We will reply to your email shortly.");
