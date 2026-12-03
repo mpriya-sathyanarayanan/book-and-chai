@@ -887,7 +887,11 @@
       <p data-i18n="conf_eyebrow" class="text-[11px] uppercase tracking-widest text-terracotta">Owner & Member Verification</p>
       <h3 id="confirm-modal-title" class="font-editorial text-2xl text-ink mt-1">Confirm Book Status</h3>
       <p id="confirm-modal-meta" class="text-xs text-sepia mt-1"></p>
-      <p id="confirm-tier-rule-note" class="text-[11px] text-sepia mt-1.5 leading-relaxed"></p>
+      <div class="mt-2 p-2.5 bg-white border border-hairline rounded-sm space-y-1">
+        <p id="confirm-role-guide" class="text-[11px] font-medium text-ink leading-relaxed"></p>
+        <p id="confirm-tier-rule-note" class="text-[11px] text-sepia leading-relaxed"></p>
+        <p id="confirm-fallback-note" data-i18n="conf_fallback_note" class="text-[11px] text-sepia leading-relaxed"></p>
+      </div>
 
       <form onsubmit="submitConfirmStatus(event)" class="mt-4 space-y-3.5">
         <input type="hidden" id="confirm-book-id" />
@@ -897,6 +901,7 @@
           <select id="confirm-action" onchange="toggleRecipientEmailField()" class="w-full px-3 py-2 rounded-sm border border-hairline bg-white text-xs text-ink focus:outline-none focus:border-ink">
             <option value="mark-borrowed" data-i18n="conf_opt_borrowed">Confirm Handoff / Mark as Borrowed</option>
             <option value="mark-available" data-i18n="conf_opt_available">Mark as Available Again (Returned / Ready to Pass Along)</option>
+            <option value="flag-checkin" data-i18n="conf_opt_checkin">Flag Status Check-In (If Status Wasn't Updated)</option>
           </select>
         </div>
 
@@ -1337,6 +1342,11 @@
         conf_rec_hint: "For Pass Along books, any verified circle member with a Member Invite ID can mark the book Available again after reading.",
         conf_btn_submit: "Verify & Update Status",
         conf_err_lend_owner_only: "Only the original book owner (matching owner Member ID & Email) can update status for Lend books.",
+        conf_opt_checkin: "Flag Status Check-In (If Status Wasn't Updated)",
+        conf_role_lend: "Lender / Owner role: Confirm handoff when giving the book, and confirm return when it comes back.",
+        conf_role_pass: "Pass Along recipient / holder role: Confirm handoff when received, and mark Available again when finished or ready to pass on.",
+        conf_fallback_note: "If someone forgets to update status, any verified member can flag a Check-In for circle follow-up.",
+        conf_checkin_logged: "Check-in logged for this book so the circle can follow up on its status.",
         conf_rule_lend: "Lend · 30d rule: Only the original owner's Member ID & Email can confirm handoff or return.",
         conf_rule_pass: "Pass Along rule: Any verified circle member with a Member Invite ID can confirm handoff or mark Available again.",
         mail_eyebrow: "Postage Paid by Receiver",
@@ -1508,6 +1518,11 @@
         conf_rec_hint: "Pass Alongの本は、メンバー招待IDを持つサークルメンバーであれば誰でも読了後に「貸出可能」へ戻せます。",
         conf_btn_submit: "認証してステータスを更新",
         conf_err_lend_owner_only: "Lend（貸出）の本は、登録した持ち主本人のメンバー招待IDとメールアドレスでのみステータスを更新できます。",
+        conf_opt_checkin: "ステータス確認を申請する（未更新・確認が必要な場合）",
+        conf_role_lend: "出品オーナーの役割：受け渡し時に「貸出中」、返却確認後に「貸出可能」へ更新してください。",
+        conf_role_pass: "Pass Along受取人・現在の所持者の役割：受け取り時に「貸出中」、読み終えて次へ回す際に「貸出可能」へ戻してください。",
+        conf_fallback_note: "ステータスが更新されない場合でも、登録メンバーから確認リクエスト（Check-In）を送れます。",
+        conf_checkin_logged: "この本のステータス確認リクエストを記録しました。",
         conf_rule_lend: "Lend · 30日ルール：出品した持ち主本人のメンバーIDとメールのみ更新できます。",
         conf_rule_pass: "Pass Alongルール：メンバー招待IDを持つサークルメンバーであれば誰でも受け渡し完了・再シェア可能に更新できます。",
         mail_eyebrow: "送料は受取人払い",
@@ -2249,6 +2264,12 @@
       document.getElementById("confirm-modal-title").textContent = book.title;
       document.getElementById("confirm-modal-meta").textContent = `Shared by ${book.owner} · Current status: ${book.status}`;
 
+      const roleGuideEl = document.getElementById("confirm-role-guide");
+      if (roleGuideEl) {
+        roleGuideEl.textContent =
+          book.tier === "pass-along" ? t("conf_role_pass") : t("conf_role_lend");
+      }
+
       const ruleNoteEl = document.getElementById("confirm-tier-rule-note");
       if (ruleNoteEl) {
         ruleNoteEl.textContent =
@@ -2294,11 +2315,12 @@
         return;
       }
 
+      const isCheckInFlag = action === "flag-checkin";
       const isLendBook = book.tier !== "pass-along";
       const ownerEmailMatch = (book.ownerEmail || "").trim().toLowerCase() === emailInput;
       const ownerIdMatch = (book.ownerMemberId || "").trim().toUpperCase() === memberIdInput;
 
-      if (isLendBook && !(ownerEmailMatch && ownerIdMatch)) {
+      if (!isCheckInFlag && isLendBook && !(ownerEmailMatch && ownerIdMatch)) {
         showInlineError("confirm-error", "confirm-error-text", t("conf_err_lend_owner_only"), false);
         return;
       }
@@ -2310,7 +2332,7 @@
         if (recipientEmailInput) {
           book.borrowerEmail = recipientEmailInput;
         }
-      } else {
+      } else if (action === "mark-available") {
         book.status = "Available";
         if (!isLendBook && !(ownerEmailMatch && ownerIdMatch)) {
           book.owner = memberCheck.member?.name || book.owner;
@@ -2325,17 +2347,19 @@
       const nowTs = Date.now();
 
       if (db && currentUser) {
-        try {
-          const bookRef = doc(db, "artifacts", appId, "public", "data", "books", String(book.id));
-          await updateDoc(bookRef, {
-            status: book.status,
-            owner: book.owner,
-            ownerEmail: book.ownerEmail,
-            ownerMemberId: book.ownerMemberId,
-            borrowerEmail: book.borrowerEmail || ""
-          });
-        } catch (err) {
-          console.error("Cloud status sync error:", err);
+        if (!isCheckInFlag) {
+          try {
+            const bookRef = doc(db, "artifacts", appId, "public", "data", "books", String(book.id));
+            await updateDoc(bookRef, {
+              status: book.status,
+              owner: book.owner,
+              ownerEmail: book.ownerEmail,
+              ownerMemberId: book.ownerMemberId,
+              borrowerEmail: book.borrowerEmail || ""
+            });
+          } catch (err) {
+            console.error("Cloud status sync error:", err);
+          }
         }
 
         try {
@@ -2345,6 +2369,7 @@
             bookId: String(book.id),
             bookTitle: book.title,
             tier: book.tier || "lend",
+            actionType: isCheckInFlag ? "checkin_flag" : action,
             newStatus: book.status,
             verifiedByEmail: emailInput,
             memberId: memberIdInput,
@@ -2376,8 +2401,10 @@
       }
 
       showToast(
-        "Status Updated",
-        `"${book.title}" is now marked as ${book.status}.`
+        isCheckInFlag ? "Check-In Logged" : "Status Updated",
+        isCheckInFlag
+          ? t("conf_checkin_logged")
+          : `"${book.title}" is now marked as ${book.status}.`
       );
 
       event.target.reset();
